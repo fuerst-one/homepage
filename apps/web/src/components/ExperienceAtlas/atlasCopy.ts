@@ -284,6 +284,7 @@ export const ATLAS_DE: Record<string, string> = {
   "3D": "3D",
   Animation: "Animation",
   "Realtime Collaboration Systems": "Echtzeit-Kollaborationssysteme",
+  "Authentication & Account Security": "Authentifizierung & Kontosicherheit",
   "Embedded & IoT Development": "Embedded- & IoT-Entwicklung",
   "GPU Shaders": "GPU-Shader",
   "CAD & 3D Printing": "CAD & 3D-Druck",
