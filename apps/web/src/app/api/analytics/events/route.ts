@@ -2,8 +2,12 @@ import { after, NextRequest } from "next/server";
 import { checkRateLimit } from "../../../../server/api/rateLimit";
 import {
   buildInteractionEvent,
+  isKnownInteraction,
+  namesCatalogEntry,
   parseInteraction,
 } from "../../../../server/analytics/interactionEvents";
+import { getProfileCatalog } from "../../../../server/content/getProfileCatalog";
+import type { BeaconInteraction } from "../../../../lib/analyticsEvents";
 import {
   buildClientPageView,
   parsePageViewBeacon,
@@ -15,6 +19,30 @@ import {
 
 export const runtime = "nodejs";
 const MAX_BODY_LENGTH = 1024;
+const CATALOG_TTL_MS = 5 * 60_000;
+
+let catalog: {
+  at: number;
+  value: ReturnType<typeof getProfileCatalog>;
+} | null = null;
+/** Project and filter beacons are frequent; the catalog changes only on publish. */
+function cachedCatalog() {
+  if (!catalog || Date.now() - catalog.at > CATALOG_TTL_MS) {
+    const value = getProfileCatalog();
+    catalog = { at: Date.now(), value };
+    value.catch(() => (catalog = null));
+  }
+  return catalog.value;
+}
+
+async function isCountable(interaction: BeaconInteraction) {
+  if (!namesCatalogEntry(interaction)) return true;
+  try {
+    return isKnownInteraction(interaction, await cachedCatalog());
+  } catch {
+    return false;
+  }
+}
 
 const reply = (status: number) =>
   new Response(null, { status, headers: { "Cache-Control": "no-store" } });
@@ -61,6 +89,10 @@ export async function POST(request: NextRequest) {
     (pagePath
       ? buildClientPageView(request, pagePath, config)
       : interaction && buildInteractionEvent(request, interaction, config));
-  if (config && send) after(() => sendToUmami(config, send));
+  if (config && send)
+    after(async () => {
+      if (!interaction || (await isCountable(interaction)))
+        await sendToUmami(config, send);
+    });
   return reply(204);
 }

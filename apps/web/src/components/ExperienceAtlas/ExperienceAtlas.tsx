@@ -1,6 +1,7 @@
 "use client";
 
 import { useAtlasCopy } from "./useAtlasCopy";
+import { useProjectViewed } from "../Analytics/InteractionTracker";
 
 import { useSearchParams } from "next/navigation";
 import Link from "../i18n/LocalizedLink";
@@ -38,6 +39,7 @@ export function ExperienceAtlas({
     lens,
     view,
   } = readAtlasNavigation(searchParams, projects);
+  useProjectViewed(selectedId, "explorer");
   const selected = projects.find((p) => p.id === selectedId);
   const navigate = (change: Partial<AtlasNavigation>) => {
     const url = new URL(window.location.href);

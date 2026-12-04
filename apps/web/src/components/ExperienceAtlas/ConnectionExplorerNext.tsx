@@ -1,6 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import {
+  sendInteraction,
+  useProjectViewed,
+} from "../Analytics/InteractionTracker";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, RotateCcw, Link as LinkIcon } from "lucide-react";
@@ -184,6 +188,7 @@ export function ConnectionExplorerNext({
   const inspector = useRef<HTMLElement>(null);
   const moveFocus = useRef(false);
   useExplorerProfileStay(selectedId);
+  useProjectViewed(selectedId, "explorer");
   const selected = projects.find((p) => p.id === selectedId);
   const byId = useMemo(
     () => new Map(projects.map((p) => [p.id, p])),
@@ -243,11 +248,16 @@ export function ConnectionExplorerNext({
   }, [selectedId]);
   useEffect(() => setSelectedGroup(null), [lens, model, sector, fieldsKey]);
   const chooseLens = (next: ConnectionLens) => {
-    if (next !== lens && next !== "manual")
+    if (next !== lens && next !== "manual") {
       recordVisitorInteraction(
         "explorer_lens_selected",
         next === "practice" ? "contribution" : next,
       );
+      sendInteraction({
+        name: "filter-applied",
+        data: { filter: `lens:${next}` },
+      });
+    }
     navigate({ lens: next });
   };
   const tabItems = [
@@ -759,7 +769,14 @@ export function ConnectionExplorerNext({
                 fields={fields}
                 onFields={(fields) => navigate({ fields })}
                 sector={sector}
-                onSector={(sector) => navigate({ sector })}
+                onSector={(next) => {
+                  if (next && next !== sector)
+                    sendInteraction({
+                      name: "filter-applied",
+                      data: { filter: `industries:${next}` },
+                    });
+                  navigate({ sector: next });
+                }}
                 result={scale.result}
                 pending={scale.pending}
                 error={scale.error}

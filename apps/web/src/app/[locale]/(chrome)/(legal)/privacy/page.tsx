@@ -152,14 +152,20 @@ export default function PrivacyPage() {
             in the same way: clicks on links to other websites (the destination
             address without parameters), downloads from the Plasma playground
             (the file type only), the first use of the project explorer on a
-            page, clicks on email links (not the address), clicks on the
-            enquiry, offer and collaboration buttons of our service pages (only
-            which kind of button), and the progress of the enquiry form:
-            starting it, reaching its summary and sending it successfully. For
-            the enquiry form we record only the service, offer, entry page type
-            and kind of project you selected, never what you write or your
-            contact details, and no identifier that would link the statistics to
-            the stored enquiry.
+            page, which projects are opened (their public identifier) and
+            whether they were opened as a page, case study, in the project list
+            or the explorer, the first browsing or full-size view of a
+            project&apos;s image gallery, the project filters and explorer views
+            you choose (only values that occur in our public project data), the
+            use of the search fields with a rough number of results (none, 1 to
+            5, or more) but never what you type, clicks on email links (not the
+            address), clicks on the enquiry, offer and collaboration buttons of
+            our service pages (only which kind of button), and the progress of
+            the enquiry form: starting it, reaching its summary and sending it
+            successfully. For the enquiry form we record only the service,
+            offer, entry page type and kind of project you selected, never what
+            you write or your contact details, and no identifier that would link
+            the statistics to the stored enquiry.
           </p>
           <p>
             To count visitors per day, our server forms a keyed hash from your

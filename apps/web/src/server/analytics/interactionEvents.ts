@@ -2,7 +2,16 @@ import {
   parseEnquiryEventData,
   type EnquiryEventData,
 } from "@homepage/content/enquiry";
-import { isCtaKind, type BeaconInteraction } from "../../lib/analyticsEvents";
+import type { ProfileCatalog } from "@homepage/content/visitorProfile";
+import {
+  GALLERY_ACTIONS,
+  PROJECT_VIEW_SOURCES,
+  RESULT_BUCKETS,
+  SEARCH_AREAS,
+  isCtaKind,
+  type BeaconInteraction,
+} from "../../lib/analyticsEvents";
+import { SPACE_RECIPES } from "../../components/ExperienceAtlas/spaceTypes";
 import { isPagePath, visitorIdentity } from "./pageView";
 import type { AnalyticsConfig, UmamiSend } from "./umami";
 
@@ -11,6 +20,12 @@ type ServerInteraction = { name: "enquiry-sent"; data: EnquiryEventData };
 export type Interaction = BeaconInteraction | ServerInteraction;
 
 const URL_MAX_LENGTH = 200;
+const PROJECT_ID = /^[a-zA-Z0-9-]{1,100}$/;
+const FILTER_MAX_LENGTH = 200;
+const EXPLORER_LENSES = new Set<string>([
+  ...SPACE_RECIPES.map((recipe) => recipe.id),
+  "scale",
+]);
 const FILE_TYPE = /^[a-z0-9]{1,8}$/;
 
 type InteractionRequest = Pick<Request, "headers"> & { nextUrl: URL };
@@ -20,6 +35,13 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const hasOnlyKey = (data: Record<string, unknown>, key: string) =>
   Object.keys(data).length === 1 && typeof data[key] === "string";
+
+const hasOnlyKeys = (data: Record<string, unknown>, ...keys: string[]) =>
+  Object.keys(data).length === keys.length &&
+  keys.every((key) => typeof data[key] === "string");
+
+const oneOf = <T extends string>(values: readonly T[], value: unknown) =>
+  values.includes(value as T) ? (value as T) : null;
 
 /** Origin and path only: queries and fragments can carry personal data. */
 function outboundDestination(href: string) {
@@ -45,6 +67,31 @@ export function parseInteraction(input: unknown): BeaconInteraction | null {
     const offering = parseEnquiryEventData(data);
     return offering ? { name, data: offering } : null;
   }
+  if (name === "project-viewed" && hasOnlyKeys(data, "project", "via")) {
+    const via = oneOf(PROJECT_VIEW_SOURCES, data.via);
+    const project = data.project as string;
+    return via && PROJECT_ID.test(project)
+      ? { name, data: { project, via } }
+      : null;
+  }
+  if (name === "gallery-used" && hasOnlyKeys(data, "project", "action")) {
+    const action = oneOf(GALLERY_ACTIONS, data.action);
+    const project = data.project as string;
+    return action && PROJECT_ID.test(project)
+      ? { name, data: { project, action } }
+      : null;
+  }
+  if (name === "filter-applied" && hasOnlyKey(data, "filter")) {
+    const filter = data.filter as string;
+    return filter.length <= FILTER_MAX_LENGTH
+      ? { name, data: { filter } }
+      : null;
+  }
+  if (name === "search-used" && hasOnlyKeys(data, "area", "results")) {
+    const area = oneOf(SEARCH_AREAS, data.area);
+    const results = oneOf(RESULT_BUCKETS, data.results);
+    return area && results ? { name, data: { area, results } } : null;
+  }
   if (name === "outbound" && hasOnlyKey(data, "url")) {
     const url = outboundDestination(data.url as string);
     return url ? { name, data: { url } } : null;
@@ -58,6 +105,34 @@ export function parseInteraction(input: unknown): BeaconInteraction | null {
       ? { name, data: { demo: "explorer" } }
       : null;
   return null;
+}
+
+/** True for events that need the public catalog to check what they name. */
+export const namesCatalogEntry = (interaction: BeaconInteraction) =>
+  interaction.name === "project-viewed" ||
+  interaction.name === "gallery-used" ||
+  interaction.name === "filter-applied";
+
+/**
+ * Projects and filter values must exist in the public catalog, so a crafted
+ * beacon cannot place arbitrary text into the statistics.
+ */
+export function isKnownInteraction(
+  interaction: BeaconInteraction,
+  catalog: ProfileCatalog,
+) {
+  if (
+    interaction.name === "project-viewed" ||
+    interaction.name === "gallery-used"
+  )
+    return catalog.projects.some(({ id }) => id === interaction.data.project);
+  if (interaction.name === "filter-applied") {
+    const { filter } = interaction.data;
+    return filter.startsWith("lens:")
+      ? EXPLORER_LENSES.has(filter.slice("lens:".length))
+      : catalog.terms.some(({ id }) => id === filter);
+  }
+  return true;
 }
 
 function referringPagePath(referer: string | null, ownHost: string) {

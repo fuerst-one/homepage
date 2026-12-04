@@ -7,6 +7,11 @@ import { useLocale } from "../../i18n/LocaleProvider";
 import { buildProjectSearchIndex } from "../../PlasmaLanding/projectSearch";
 import { useKnowledgeConsent } from "../../PlasmaLanding/useKnowledgeConsent";
 import { selectProjectResults, useProjectListStore } from "./projectListStore";
+import {
+  sendInteraction,
+  useSearchReport,
+} from "../../Analytics/InteractionTracker";
+import { resultBucket } from "../../../lib/analyticsEvents";
 
 export function useProjectListSearch(
   projects: CvProject[],
@@ -88,6 +93,7 @@ export function useProjectListSearch(
   useEffect(() => {
     setResultIds(results.map((project) => project.id));
   }, [results, setResultIds]);
+  useSearchReport("projects", query, results.length);
 
   function stop() {
     pending.current?.abort();
@@ -135,6 +141,13 @@ export function useProjectListSearch(
         throw new Error("Invalid project search results");
       if (pending.current !== controller || controller.signal.aborted) return;
       setSemantic({ query: message, ids: data.projectIds });
+      sendInteraction({
+        name: "search-used",
+        data: {
+          area: "meaning",
+          results: resultBucket(data.projectIds.length),
+        },
+      });
     } catch {
       if (pending.current === controller) setStatus("error");
     } finally {

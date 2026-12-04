@@ -248,3 +248,108 @@ test("analytics beacons use their own rate-limit budget", () => {
   assert.equal(checkRateLimit(visitor, "analytics").allowed, false);
   assert.equal(checkRateLimit(visitor).allowed, true);
 });
+
+test("project, gallery, filter and search events accept only fixed shapes", () => {
+  const { isKnownInteraction } = loadTs(
+    new URL(
+      "../apps/web/src/server/analytics/interactionEvents.ts",
+      import.meta.url,
+    ),
+  );
+  assert.equal(typeof isKnownInteraction, "function");
+  const accepted = [
+    { name: "project-viewed", data: { project: "homebears", via: "dialog" } },
+    {
+      name: "project-viewed",
+      data: { project: "homebears", via: "case-study" },
+    },
+    {
+      name: "gallery-used",
+      data: { project: "homebears", action: "fullscreen" },
+    },
+    { name: "filter-applied", data: { filter: "industries:Fintech" } },
+    { name: "filter-applied", data: { filter: "lens:scale" } },
+    { name: "search-used", data: { area: "projects", results: "1-5" } },
+    { name: "search-used", data: { area: "meaning", results: "0" } },
+  ];
+  for (const input of accepted)
+    assert.deepEqual(parseInteraction(input), input, JSON.stringify(input));
+  for (const input of [
+    { name: "project-viewed", data: { project: "home bears", via: "dialog" } },
+    { name: "project-viewed", data: { project: "homebears", via: "email" } },
+    { name: "gallery-used", data: { project: "homebears", action: "zoom" } },
+    { name: "filter-applied", data: { filter: "x".repeat(201) } },
+    { name: "search-used", data: { area: "projects", results: "7" } },
+    {
+      name: "search-used",
+      data: { area: "projects", results: "0", query: "Alex" },
+    },
+  ])
+    assert.equal(parseInteraction(input), null, JSON.stringify(input));
+});
+
+test("project and filter events must name real projects, terms and lenses", () => {
+  const { isKnownInteraction } = loadTs(
+    new URL(
+      "../apps/web/src/server/analytics/interactionEvents.ts",
+      import.meta.url,
+    ),
+  );
+  const catalog = {
+    projects: [{ id: "homebears", name: "Homebears", href: "/", terms: [] }],
+    terms: [
+      { id: "industries:Fintech", facet: "industries", value: "Fintech" },
+    ],
+  };
+  const known = (interaction) => isKnownInteraction(interaction, catalog);
+  assert.equal(
+    known({
+      name: "project-viewed",
+      data: { project: "homebears", via: "page" },
+    }),
+    true,
+  );
+  assert.equal(
+    known({
+      name: "gallery-used",
+      data: { project: "unknown", action: "browse" },
+    }),
+    false,
+  );
+  assert.equal(
+    known({ name: "filter-applied", data: { filter: "industries:Fintech" } }),
+    true,
+  );
+  assert.equal(
+    known({
+      name: "filter-applied",
+      data: { filter: "industries:Alex Smith" },
+    }),
+    false,
+  );
+  assert.equal(
+    known({ name: "filter-applied", data: { filter: "lens:product" } }),
+    true,
+  );
+  assert.equal(
+    known({ name: "filter-applied", data: { filter: "lens:anything" } }),
+    false,
+  );
+  assert.equal(
+    known({ name: "search-used", data: { area: "landing", results: "6+" } }),
+    true,
+  );
+});
+
+test("search results are reported as coarse buckets", () => {
+  const { resultBucket } = loadTs(
+    new URL("../apps/web/src/lib/analyticsEvents.ts", import.meta.url),
+  );
+  assert.deepEqual([0, 1, 5, 6, 40].map(resultBucket), [
+    "0",
+    "1-5",
+    "1-5",
+    "6+",
+    "6+",
+  ]);
+});

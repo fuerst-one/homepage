@@ -17,6 +17,7 @@ import { localeFromPath } from "@homepage/content/i18n";
 import { caseLabel } from "@homepage/content/projectCase";
 import { publicProjectScale } from "@homepage/content/projectScale";
 import { ProjectScaleFacts } from "./ProjectScaleFacts";
+import { useProjectViewed } from "../../Analytics/InteractionTracker";
 
 export const ProjectDetailDialog = ({
   projects,
@@ -29,6 +30,7 @@ export const ProjectDetailDialog = ({
   const project = focusedId
     ? (projects.find((p) => p.id === focusedId) ?? null)
     : null;
+  useProjectViewed(project?.id, "dialog");
 
   const isOpen = !!project;
   const { title, subtitle } = project

@@ -1,8 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { isCtaKind, type BeaconInteraction } from "../../lib/analyticsEvents";
+import {
+  isCtaKind,
+  resultBucket,
+  type BeaconInteraction,
+} from "../../lib/analyticsEvents";
 
 const ENDPOINT = "/api/analytics/events";
 const DEMO_ATTRIBUTE = "data-analytics-demo";
@@ -58,6 +62,89 @@ export function sendInteraction(interaction: BeaconInteraction) {
   if (!hasGlobalPrivacyControl()) post(interaction);
 }
 
+let onceKeysPage = "";
+const onceKeys = new Set<string>();
+/** Reports an interaction at most once per page, e.g. a project reopened in a dialog. */
+export function sendInteractionOncePerPage(interaction: BeaconInteraction) {
+  if (onceKeysPage !== location.pathname) {
+    onceKeysPage = location.pathname;
+    onceKeys.clear();
+  }
+  const key = JSON.stringify(interaction);
+  if (onceKeys.has(key)) return;
+  onceKeys.add(key);
+  sendInteraction(interaction);
+}
+
+/** Reports a project opened inside a page, once per project and page. */
+export function useProjectViewed(
+  project: string | null | undefined,
+  via: "dialog" | "explorer",
+) {
+  useEffect(() => {
+    if (project)
+      sendInteractionOncePerPage({
+        name: "project-viewed",
+        data: { project, via },
+      });
+  }, [project, via]);
+}
+
+const SEARCH_PAUSE_MS = 1500;
+
+/**
+ * Reports a typed search once the visitor pauses, with a coarse result count.
+ * The search text itself never leaves the page.
+ */
+export function useSearchReport(
+  area: "projects" | "landing",
+  query: string,
+  results: number,
+) {
+  const latestResults = useRef(results);
+  latestResults.current = results;
+  const trimmed = query.trim();
+  useEffect(() => {
+    if (!trimmed) return;
+    const timer = window.setTimeout(
+      () =>
+        sendInteraction({
+          name: "search-used",
+          data: { area, results: resultBucket(latestResults.current) },
+        }),
+      SEARCH_PAUSE_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [area, trimmed]);
+}
+
+const PROJECT_PAGE = /^\/(en|de)\/projects\/[^/]+(\/case-study)?$/;
+const PROJECT_MARKER = "main [data-profile-project]";
+
+/** Project pages use a slug in the URL; the page marks the real project id. */
+function useProjectPageViews() {
+  const pathname = usePathname();
+  useEffect(() => {
+    const page = pathname && PROJECT_PAGE.exec(pathname);
+    if (!page) return;
+    const via = page[2] ? "case-study" : "page";
+    const report = () => {
+      const project = document
+        .querySelector(PROJECT_MARKER)
+        ?.getAttribute("data-profile-project");
+      if (project)
+        sendInteractionOncePerPage({
+          name: "project-viewed",
+          data: { project, via },
+        });
+      return Boolean(project);
+    };
+    if (report()) return;
+    const retry = window.setTimeout(report, 500);
+    return () => window.clearTimeout(retry);
+  }, [pathname]);
+}
+
 // Module scope outlives the [locale] layout, which remounts on a language
 // switch; the server already counted the path the document was loaded with.
 let lastCountedPath = typeof location === "undefined" ? "" : location.pathname;
@@ -75,6 +162,7 @@ function useClientPageViews() {
 /** Counts client navigations, link clicks, downloads and explorer use; renders nothing. */
 export function InteractionTracker() {
   useClientPageViews();
+  useProjectPageViews();
   useEffect(() => {
     if (hasGlobalPrivacyControl()) return;
 

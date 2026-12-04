@@ -1,5 +1,6 @@
 "use client";
 import { useImageDescriptions } from "./ImageDescription";
+import { sendInteractionOncePerPage } from "../../Analytics/InteractionTracker";
 import { GeneratedImageDescription } from "./GeneratedImageDescription";
 import type { PublicImageDescription } from "@homepage/database/imageDescriptions";
 
@@ -93,6 +94,11 @@ export const ProjectScreenshots = ({
     if (nextIndex === currentIndex) return;
     setActiveIndex(nextIndex);
     onImageChange?.(nextIndex);
+    if (projectId)
+      sendInteractionOncePerPage({
+        name: "gallery-used",
+        data: { project: projectId, action: "browse" },
+      });
     if (enabled && projectId) {
       seen.current.add(currentIndex);
       seen.current.add(nextIndex);
@@ -176,8 +182,13 @@ export const ProjectScreenshots = ({
           open={expanded}
           onOpenChange={(open) => {
             setExpanded(open);
-            if (open && projectId)
+            if (open && projectId) {
               recordVisitorInteraction("gallery_explored", projectId);
+              sendInteractionOncePerPage({
+                name: "gallery-used",
+                data: { project: projectId, action: "fullscreen" },
+              });
+            }
           }}
         >
           <Dialog.Trigger asChild>

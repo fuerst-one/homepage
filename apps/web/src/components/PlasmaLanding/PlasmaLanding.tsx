@@ -51,6 +51,7 @@ import type { KnowledgeAction } from "@homepage/content/knowledge";
 import { useKnowledgeAssistant } from "./useKnowledgeAssistant";
 import { getAssistantSubmitAction } from "./getAssistantSubmitAction";
 import { parseKnowledgeConsent } from "../../lib/knowledgeConsent";
+import { useSearchReport } from "../Analytics/InteractionTracker";
 import "./landing.css";
 import "./knowledge.css";
 
@@ -179,6 +180,11 @@ export const PlasmaLanding = ({
           ? [explicitCommand]
           : search.suggestions,
     [hasQuery, explicitCommand, search.suggestions, SUGGESTIONS],
+  );
+  useSearchReport(
+    "landing",
+    hasQuery && !explicitCommand ? input : "",
+    search.suggestions.length,
   );
   const currentIndex = Math.min(
     activeIndex,

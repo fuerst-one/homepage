@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
+import { sendInteraction } from "../../../Analytics/InteractionTracker";
 import { Check } from "lucide-react";
 import { useLocale } from "../../../i18n/LocaleProvider";
 import { useProjectListStore } from "../projectListStore";
@@ -172,15 +173,25 @@ export const FilterSqlConsole = ({
   );
 
   const handleToggleValue = (key: CliFilterKey, optionValue: string) => {
-    if (!normalizedFilters[key]?.includes(optionValue))
+    if (!normalizedFilters[key]?.includes(optionValue)) {
       recordVisitorInteraction("filter_selected", `${key}:${optionValue}`);
+      sendInteraction({
+        name: "filter-applied",
+        data: { filter: `${key}:${optionValue}` },
+      });
+    }
     toggleFilter(key, optionValue);
   };
 
   const handleApplyPreset = (preset: CvPreset) => {
     for (const [key, values] of Object.entries(preset.filter))
-      for (const value of values ?? [])
+      for (const value of values ?? []) {
         recordVisitorInteraction("filter_selected", `${key}:${value}`);
+        sendInteraction({
+          name: "filter-applied",
+          data: { filter: `${key}:${value}` },
+        });
+      }
     setFilters(preset.filter);
   };
 

@@ -1,4 +1,5 @@
 import { useProjectListStore } from "./projectListStore";
+import { sendInteraction } from "../../Analytics/InteractionTracker";
 import { recordVisitorInteraction } from "../../VisitorProfile/profileStore";
 
 export const useToggleSearchParam = () => {
@@ -9,8 +10,13 @@ export const useToggleSearchParam = () => {
       !Object.entries(useProjectListStore.getState().filters)
         .find(([field]) => field === key)?.[1]
         ?.includes(value)
-    )
+    ) {
       recordVisitorInteraction("filter_selected", `${key}:${value}`);
+      sendInteraction({
+        name: "filter-applied",
+        data: { filter: `${key}:${value}` },
+      });
+    }
     toggle(key, value);
   };
 };
