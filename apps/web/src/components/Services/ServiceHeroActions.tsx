@@ -30,6 +30,7 @@ export function ServiceHeroActions({
       <div className={styles.actions}>
         {offer && isServiceProductSlug(slug) && (
           <Button
+            data-analytics-cta="offer"
             href={serviceProductPath(slug, locale)}
             variant="cta"
             arrow
@@ -39,6 +40,7 @@ export function ServiceHeroActions({
           </Button>
         )}
         <Button
+          data-analytics-cta="collaboration"
           href={serviceCollaborationPath(slug, locale)}
           variant={offer ? "default" : "cta"}
           arrow
@@ -49,6 +51,7 @@ export function ServiceHeroActions({
       </div>
       <div className={styles.heroLinks}>
         <Link
+          data-analytics-cta="enquiry"
           href={enquiryPath(
             { source: "service", service: slug, intent: "explore" },
             locale,

@@ -23,7 +23,7 @@ export default function PrivacyPage() {
         Privacy Policy
       </h1>
       <p className="text-xs uppercase tracking-[0.2em] text-neutral-400">
-        Last updated: 24 November 2026
+        Last updated: 4 December 2026
       </p>
       <p>
         This policy explains how personal data is processed when you visit
@@ -149,8 +149,14 @@ export default function PrivacyPage() {
             passes them to Umami in the same way: clicks on links to other
             websites (the destination address without parameters), downloads
             from the Plasma playground (the file type only), the first use of
-            the project explorer on a page, and successfully sent enquiries
-            (only that one was sent, not its content).
+            the project explorer on a page, clicks on email links (not the
+            address), clicks on the enquiry, offer and collaboration buttons of
+            our service pages (only which kind of button), and the progress of
+            the enquiry form: starting it, reaching its summary and sending it
+            successfully. For the enquiry form we record only the service,
+            offer, entry page type and kind of project you selected, never what
+            you write or your contact details, and no identifier that would link
+            the statistics to the stored enquiry.
           </p>
           <p>
             To count visitors per day, our server forms a keyed hash from your

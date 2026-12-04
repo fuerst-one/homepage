@@ -100,16 +100,89 @@ test("an interaction joins the page view's session on the referring page", () =>
   });
 });
 
-test("server-side events like enquiry-sent carry no data", () => {
+test("enquiry-sent carries the enquiry's offering, never its content", () => {
   const send = buildInteractionEvent(
     request("/api/enquiries", { referer: "https://fuerst.one/de/contact" }),
-    { name: "enquiry-sent" },
+    {
+      name: "enquiry-sent",
+      data: {
+        source: "service",
+        service: "ai-automation",
+        offer: "assessment",
+        intent: "production",
+      },
+    },
     config,
     day,
   );
   assert.equal(send.payload.name, "enquiry-sent");
   assert.equal(send.payload.url, "/de/contact");
-  assert.equal("data" in send.payload, false);
+  assert.deepEqual(send.payload.data, {
+    source: "service",
+    service: "ai-automation",
+    offer: "assessment",
+    intent: "production",
+  });
+});
+
+test("enquiry progress events accept only the enquiry's offering selection", () => {
+  assert.deepEqual(
+    parseInteraction({
+      name: "enquiry-started",
+      data: {
+        source: "service",
+        service: "product-interfaces",
+        offer: "review",
+      },
+    }),
+    {
+      name: "enquiry-started",
+      data: {
+        source: "service",
+        service: "product-interfaces",
+        offer: "review",
+      },
+    },
+  );
+  assert.deepEqual(
+    parseInteraction({ name: "enquiry-reviewed", data: { intent: "team" } }),
+    { name: "enquiry-reviewed", data: { intent: "team" } },
+  );
+  assert.deepEqual(parseInteraction({ name: "enquiry-started", data: {} }), {
+    name: "enquiry-started",
+    data: {},
+  });
+  for (const input of [
+    { name: "enquiry-started", data: { service: "anything" } },
+    {
+      name: "enquiry-started",
+      data: { service: "ai-products", offer: "review" },
+    },
+    { name: "enquiry-reviewed", data: { intent: "hack" } },
+    { name: "enquiry-reviewed", data: { email: "a@b.c" } },
+    { name: "enquiry-started", data: { projectId: "homebears" } },
+  ])
+    assert.equal(parseInteraction(input), null, JSON.stringify(input));
+});
+
+test("email and call-to-action clicks are accepted with fixed data only", () => {
+  assert.deepEqual(parseInteraction({ name: "email-click", data: {} }), {
+    name: "email-click",
+  });
+  assert.deepEqual(parseInteraction({ name: "email-click" }), {
+    name: "email-click",
+  });
+  for (const cta of ["enquiry", "offer", "collaboration"])
+    assert.deepEqual(parseInteraction({ name: "cta-click", data: { cta } }), {
+      name: "cta-click",
+      data: { cta },
+    });
+  for (const input of [
+    { name: "email-click", data: { to: "hello@example.com" } },
+    { name: "cta-click", data: { cta: "anything" } },
+    { name: "cta-click", data: {} },
+  ])
+    assert.equal(parseInteraction(input), null, JSON.stringify(input));
 });
 
 test("interactions are not counted without a page, a browser or with GPC", () => {
@@ -140,8 +213,27 @@ test("clicks on outbound and download links become interactions", () => {
     data: { file: "png" },
   });
   assert.equal(click("https://fuerst.one/en/contact"), null);
-  assert.equal(click("mailto:hello@example.com"), null);
+  assert.deepEqual(click("mailto:hello@example.com?subject=Hi"), {
+    name: "email-click",
+  });
   assert.equal(click("https://fuerst.one/en", "no-extension"), null);
+});
+
+test("marked call-to-action links become cta clicks", () => {
+  const click = (href, cta) =>
+    clickInteraction(
+      { href, download: "", dataset: { analyticsCta: cta } },
+      "fuerst.one",
+    );
+  assert.deepEqual(
+    click("https://fuerst.one/en/contact?source=service", "enquiry"),
+    { name: "cta-click", data: { cta: "enquiry" } },
+  );
+  assert.deepEqual(
+    click("https://fuerst.one/en/services/ai-automation/assessment", "offer"),
+    { name: "cta-click", data: { cta: "offer" } },
+  );
+  assert.equal(click("https://fuerst.one/en/contact", "unknown"), null);
 });
 
 test("analytics beacons use their own rate-limit budget", () => {

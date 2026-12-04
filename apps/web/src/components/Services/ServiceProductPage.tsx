@@ -91,6 +91,7 @@ export async function ServiceProductPage({
           <p className={styles.intro}>{copy.intro}</p>
           <div className={styles.actions}>
             <Button
+              data-analytics-cta="enquiry"
               href={enquiry}
               variant="cta"
               arrow
@@ -335,6 +336,7 @@ export async function ServiceProductPage({
               : "A link or a few sentences is enough. You will speak directly with me; we establish the goal and scope before you commission the work."}
           </p>
           <Button
+            data-analytics-cta="enquiry"
             href={enquiry}
             variant="cta"
             arrow
@@ -358,7 +360,10 @@ export async function ServiceProductPage({
           <span>
             {de ? "Du möchtest weitergehen?" : "Looking beyond the first step?"}
           </span>
-          <Link href={serviceCollaborationPath(slug, locale)}>
+          <Link
+            data-analytics-cta="collaboration"
+            href={serviceCollaborationPath(slug, locale)}
+          >
             {de
               ? "Projekt & Zusammenarbeit ansehen"
               : "Explore projects & collaboration"}{" "}

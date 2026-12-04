@@ -42,6 +42,7 @@ export function ServiceStartingOffer({
             <h3>{copy.label}</h3>
             <p>{copy.teaser}</p>
             <Link
+              data-analytics-cta="offer"
               href={serviceProductPath(slug, locale)}
               className={styles.textLink}
             >
@@ -66,6 +67,7 @@ export function ServiceStartingOffer({
           <h3>{de ? "Gemeinsam umsetzen" : "Build with me"}</h3>
           <p>{serviceCollaborations[slug][locale].teaser}</p>
           <Link
+            data-analytics-cta="collaboration"
             href={serviceCollaborationPath(slug, locale)}
             className={styles.textLink}
           >

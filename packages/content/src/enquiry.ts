@@ -82,6 +82,33 @@ export function enquiryContext(value: unknown): EnquiryContext {
   return result;
 }
 
+/** The offering an enquiry concerns, safe for statistics: no project, no brief. */
+export type EnquiryEventData = Omit<EnquiryContext, "projectId"> & {
+  intent?: EnquiryIntent;
+};
+
+export function enquiryEventData({
+  intent,
+  context,
+}: Pick<Enquiry, "intent" | "context">): EnquiryEventData {
+  const { source, service, offer } = enquiryContext(context);
+  return {
+    ...(source && { source }),
+    ...(service && { service }),
+    ...(offer && { offer }),
+    ...(isIntent(intent) && { intent }),
+  };
+}
+
+/** Parses statistics data strictly: unknown keys or values reject it whole. */
+export function parseEnquiryEventData(value: unknown): EnquiryEventData | null {
+  if (!isRecord(value)) return null;
+  const { intent, ...context } = value;
+  if (intent !== undefined && !isIntent(intent)) return null;
+  const data = enquiryEventData({ intent: intent ?? "", context });
+  return Object.keys(data).length === Object.keys(value).length ? data : null;
+}
+
 /** Links carry selection identifiers, never the visitor's private brief. */
 export function enquiryPath(
   context: EnquiryContext & { intent?: string },

@@ -1,7 +1,9 @@
 import { after, NextRequest, NextResponse } from "next/server";
 import {
   parseEnquiry,
+  enquiryEventData,
   ENQUIRY_MAX_BODY_BYTES,
+  type Enquiry,
 } from "@homepage/content/enquiry";
 import { submitEnquiry } from "@homepage/database/submitEnquiry";
 import { durableEnquiryStore } from "@homepage/database/durableEnquiryStore";
@@ -17,10 +19,15 @@ const headers = { "Cache-Control": "no-store" };
 const respond = (body: unknown, status: number) =>
   NextResponse.json(body, { status, headers });
 
-function countEnquiry(request: NextRequest) {
+function countEnquiry(request: NextRequest, enquiry: Enquiry) {
   const config = getAnalyticsConfig();
   const send =
-    config && buildInteractionEvent(request, { name: "enquiry-sent" }, config);
+    config &&
+    buildInteractionEvent(
+      request,
+      { name: "enquiry-sent", data: enquiryEventData(enquiry) },
+      config,
+    );
   if (config && send) after(() => sendToUmami(config, send));
 }
 
@@ -56,7 +63,7 @@ export async function POST(request: NextRequest) {
     return respond({ error: "invalid_brief", fields: parsed.fields }, 400);
   try {
     const saved = await submitEnquiry(parsed.value, durableEnquiryStore());
-    countEnquiry(request);
+    countEnquiry(request, parsed.value);
     return respond({ receipt: saved.receipt }, 201);
   } catch (error) {
     if (error instanceof Error && error.message === "enquiry_conflict")

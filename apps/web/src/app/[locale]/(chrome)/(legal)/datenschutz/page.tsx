@@ -23,7 +23,7 @@ export default function DatenschutzPage() {
         Datenschutzerklärung
       </h1>
       <p className="text-xs uppercase tracking-[0.2em] text-neutral-400">
-        Stand: 24. November 2026
+        Stand: 4. Dezember 2026
       </p>
       <p>
         Diese Erklärung beschreibt, wie personenbezogene Daten beim Besuch von
@@ -157,9 +157,15 @@ export default function DatenschutzPage() {
             unseren Server, der sie auf dieselbe Weise an Umami weitergibt:
             Klicks auf Links zu anderen Websites (die Zieladresse ohne
             Parameter), Downloads aus dem Plasma-Playground (nur der Dateityp),
-            die erste Nutzung des Projekt-Explorers auf einer Seite und
-            erfolgreich gesendete Anfragen (nur, dass eine gesendet wurde, nicht
-            ihr Inhalt).
+            die erste Nutzung des Projekt-Explorers auf einer Seite, Klicks auf
+            E-Mail-Links (nicht die Adresse), Klicks auf die Anfrage-, Angebots-
+            und Zusammenarbeits-Schaltflächen unserer Leistungsseiten (nur die
+            Art der Schaltfläche) sowie den Fortschritt im Anfrageformular:
+            Beginn, Erreichen der Zusammenfassung und erfolgreiches Senden.
+            Dabei erfassen wir nur die gewählte Leistung, das Angebot, die Art
+            der Einstiegsseite und die Art des Vorhabens, nie Ihre Eingaben oder
+            Kontaktdaten und keine Kennung, die die Statistik mit der
+            gespeicherten Anfrage verknüpfen würde.
           </p>
           <p>
             Um Besucher pro Tag zu zählen, bildet unser Server aus IP-Adresse,

@@ -168,6 +168,7 @@ export async function ServiceCollaborationPage({
                   ))}
                 </ul>
                 <Button
+                  data-analytics-cta="enquiry"
                   href={collaborationEnquiry(slug, locale, mode.key)}
                   arrow
                   className={styles.primary}
@@ -277,6 +278,7 @@ export async function ServiceCollaborationPage({
             {modes.map((mode) => (
               <Button
                 key={mode.key}
+                data-analytics-cta="enquiry"
                 href={collaborationEnquiry(slug, locale, mode.key)}
                 arrow
                 className={styles.closingButton}
@@ -302,7 +304,10 @@ export async function ServiceCollaborationPage({
                 ? "Ihr braucht zuerst eine Entscheidungsgrundlage?"
                 : "Need a decision brief first?"}
             </span>
-            <Link href={serviceProductPath(slug, locale)}>
+            <Link
+              data-analytics-cta="offer"
+              href={serviceProductPath(slug, locale)}
+            >
               {serviceProducts[slug].copy[locale].label} ↗
             </Link>
           </nav>

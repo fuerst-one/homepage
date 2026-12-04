@@ -301,6 +301,7 @@ export function AiProductsLandingPage({
           <h2 id="enquiry-heading">{copy.closing}</h2>
           <p>{copy.closingText}</p>
           <Button
+            data-analytics-cta="enquiry"
             href={enquiry}
             variant="cta"
             arrow

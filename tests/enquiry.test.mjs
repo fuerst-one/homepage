@@ -290,3 +290,27 @@ test("missing project details identify only blank descriptions for the send conf
     [],
   );
 });
+
+test("enquiry event data keeps only the offering selection", () => {
+  const { enquiryEventData } = loadTs(
+    new URL("../packages/content/src/enquiry.ts", import.meta.url),
+  );
+  assert.deepEqual(
+    enquiryEventData({
+      intent: "improve",
+      context: {
+        source: "service",
+        service: "product-interfaces",
+        offer: "review",
+        projectId: "homebears",
+      },
+    }),
+    {
+      source: "service",
+      service: "product-interfaces",
+      offer: "review",
+      intent: "improve",
+    },
+  );
+  assert.deepEqual(enquiryEventData({ intent: "", context: {} }), {});
+});

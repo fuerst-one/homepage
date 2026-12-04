@@ -283,6 +283,7 @@ export function AutomationLandingPage({
           <p>{copy.closingText}</p>
           <p className={styles.prompt}>{t.prompt}</p>
           <Button
+            data-analytics-cta="enquiry"
             href={enquiry}
             variant="cta"
             arrow

@@ -19,26 +19,49 @@ How visitor statistics for fuerst.one work and are operated. Design and reasonin
 
 ## Events
 
-| Event            | Sent by                                        | Data                                                                   |
-| ---------------- | ---------------------------------------------- | ---------------------------------------------------------------------- |
-| page view        | `proxy.ts`                                     | path + UTM, referrer domain, language, country                         |
-| `outbound`       | `InteractionTracker` → `/api/analytics/events` | `url`: destination origin + path                                       |
-| `download`       | same                                           | `file`: file type (Plasma exports)                                     |
-| `explorer-used`  | same, once per page                            | `demo`: `explorer`                                                     |
-| `enquiry-sent`   | `api/enquiries` after a successful save        | none                                                                   |
-| `profile_<kind>` | `api/profile/events` (shared profile signals)  | subject, strength, preference; own random salt, not joined to sessions |
+| Event              | Sent by                                        | Data                                                                   |
+| ------------------ | ---------------------------------------------- | ---------------------------------------------------------------------- |
+| page view          | `proxy.ts`                                     | path + UTM, referrer domain, language, country                         |
+| `outbound`         | `InteractionTracker` → `/api/analytics/events` | `url`: destination origin + path                                       |
+| `download`         | same                                           | `file`: file type (Plasma exports)                                     |
+| `explorer-used`    | same, once per page                            | `demo`: `explorer`                                                     |
+| `email-click`      | same, any `mailto:` link                       | none (the page URL shows where)                                        |
+| `cta-click`        | same, links with `data-analytics-cta`          | `cta`: `enquiry`, `offer` or `collaboration`                           |
+| `enquiry-started`  | `EnquiryFlow`, first edit of the form          | offering: `source`, `service`, `offer`, `intent` (each only when set)  |
+| `enquiry-reviewed` | `EnquiryFlow`, summary step or first send      | offering                                                               |
+| `enquiry-sent`     | `api/enquiries` after a successful save        | offering                                                               |
+| `profile_<kind>`   | `api/profile/events` (shared profile signals)  | subject, strength, preference; own random salt, not joined to sessions |
 
+"Offering" is `enquiryEventData` in `packages/content/src/enquiry.ts`: the enquiry's
+selected service, offer, entry source and intent. Never the project id, the brief, contact
+details or the enquiry id, so statistics cannot be joined to a stored enquiry.
+
+Mark a call to action with `data-analytics-cta="enquiry|offer|collaboration"`; new kinds
+go into `CTA_KINDS` (`apps/web/src/lib/analyticsEvents.ts`) and the privacy pages first.
 Mark a further demo area with `data-analytics-demo="<name>"` only after adding the name
 to `parseInteraction` and to the privacy pages.
 
-## Saved reports and segments (set up 2026-11-26)
+## Saved reports and segments (set up 2026-11-26, extended 2026-12-04)
 
 Created by SQL in the Umami database (tables `report`, `segment`; owner `admin`, website
 "fuerst.one" `68ed8bd4-4f24-497a-a752-e6b9e8431d4a`). Edit them in the Umami UI.
 
-- **Goals:** Enquiries (`enquiry-sent`), Outbound clicks, Downloads, Explorer use.
-- **Funnels:** "Contact page to enquiry" (`/*/contact` → `enquiry-sent`, 1 hour),
-  "Explorer to enquiry" (`explorer-used` → `/*/contact` → `enquiry-sent`, 1 day).
+- **Goals:** Enquiries (`enquiry-sent`), Outbound clicks, Downloads, Explorer use,
+  Email clicks (`email-click`), CTA clicks (`cta-click`).
+- **Funnels** (path steps: any `*` becomes a SQL `LIKE` wildcard; event steps can filter
+  on event data, which only exists for enquiries sent since 2026-12-04):
+  - "Contact page to enquiry" (`/*/contact` → `enquiry-sent`, 1 hour)
+  - "Explorer to enquiry" (`explorer-used` → `/*/contact` → `enquiry-sent`, 1 day)
+  - "Review offer to enquiry" / "Assessment offer to enquiry": offer page →
+    `/*/contact` → `enquiry-sent` with `offer` = `review` / `assessment` (1 day)
+  - "Product interfaces / AI automation / AI products to enquiry": service page →
+    `/*/services/<service>/*` (offer or collaboration page) → `/*/contact` →
+    `enquiry-sent` with that `service` (1 day)
+  - "Enquiry form drop-off": `/*/contact` → `enquiry-started` → `enquiry-reviewed` →
+    `enquiry-sent` (1 hour)
+  - "Home to enquiry (EN)" / "(DE)": `/en` → `/en/services/*` → `/en/contact` →
+    `enquiry-sent` (1 day); one per locale because a glob for `/en` or `/de` alone
+    would match every page.
 - **Segments:** "German pages" / "English pages" (path regex `^/de(/|$)`, `^/en(/|$)`).
 - **Deliberately off:** performance, heatmaps, session replays, errors and revenue would
   record more than the privacy pages list.

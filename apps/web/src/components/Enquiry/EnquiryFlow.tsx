@@ -14,6 +14,7 @@ import {
   applyIntent,
   validateStep,
   missingProjectDetails,
+  enquiryEventData,
   type EnquiryContext,
   type EnquiryIntent,
 } from "@homepage/content/enquiry";
@@ -26,6 +27,8 @@ import {
 } from "@homepage/content/enquiryEvidence";
 import { caseLabel } from "@homepage/content/projectCase";
 import { recordVisitorInteraction } from "../VisitorProfile/profileStore";
+import { sendInteraction } from "../Analytics/InteractionTracker";
+type EnquiryProgress = "enquiry-started" | "enquiry-reviewed";
 type Field = keyof (typeof enquiryCopy)["en"]["labels"];
 const controlClass =
   "mt-2 block w-full border border-white/35 bg-black px-3 py-3 text-sm text-white placeholder:text-neutral-500 focus:border-white focus:outline focus:outline-1 focus:outline-white disabled:opacity-60 aria-[invalid=true]:border-amber-300";
@@ -60,6 +63,7 @@ export function EnquiryFlow({
   const sendControl = useRef<HTMLElement | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const submitting = useRef(false);
+  const reported = useRef(new Set<EnquiryProgress>());
   const contextKey = JSON.stringify(initialContext);
   const entryKey = JSON.stringify({
     intent: initialIntent,
@@ -115,8 +119,14 @@ export function EnquiryFlow({
   useEffect(() => {
     if (ready) heading.current?.focus();
   }, [step, receipt, standard, ready]);
+  const reportOnce = (name: EnquiryProgress) => {
+    if (reported.current.has(name)) return;
+    reported.current.add(name);
+    sendInteraction({ name, data: enquiryEventData(value) });
+  };
   const examples = selectEnquiryEvidence(projects, value);
   const set = (field: Field | "intent" | "website", text: string) => {
+    reportOnce("enquiry-started");
     setValue((current) =>
       field === "intent"
         ? applyIntent(current, text as EnquiryIntent)
@@ -133,6 +143,7 @@ export function EnquiryFlow({
     setFailure("");
     setRestored(false);
     setConfirmDetails(false);
+    reported.current.clear();
     try {
       sessionStorage.removeItem(ENQUIRY_DRAFT_KEY);
     } catch {
@@ -142,11 +153,16 @@ export function EnquiryFlow({
   const next = () => {
     const fields = validateStep(step, value);
     setErrors(fields);
-    if (fields.length) document.getElementById(`enquiry-${fields[0]}`)?.focus();
-    else setStep((current) => Math.min(5, current + 1));
+    if (fields.length) {
+      document.getElementById(`enquiry-${fields[0]}`)?.focus();
+      return;
+    }
+    if (step === 4) reportOnce("enquiry-reviewed");
+    setStep((current) => Math.min(5, current + 1));
   };
   const send = async (withoutDetails = false) => {
     if (submitting.current) return;
+    reportOnce("enquiry-reviewed");
     const parsed = parseEnquiry(value);
     if (!parsed.ok) {
       setErrors(parsed.fields);

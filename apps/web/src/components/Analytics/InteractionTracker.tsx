@@ -1,24 +1,32 @@
 "use client";
 
 import { useEffect } from "react";
-import type { ClickInteraction } from "../../server/analytics/interactionEvents";
+import { isCtaKind, type BeaconInteraction } from "../../lib/analyticsEvents";
 
 const ENDPOINT = "/api/analytics/events";
 const DEMO_ATTRIBUTE = "data-analytics-demo";
 const FILE_EXTENSION = /\.([a-z0-9]{1,8})$/i;
 
-type AnchorLike = { href: string; download: string };
+type AnchorLike = {
+  href: string;
+  download: string;
+  dataset?: { analyticsCta?: string };
+};
 
 export function clickInteraction(
   anchor: AnchorLike,
   pageHost: string,
-): ClickInteraction | null {
+): BeaconInteraction | null {
   let url: URL;
   try {
     url = new URL(anchor.href);
   } catch {
     return null;
   }
+  if (url.protocol === "mailto:") return { name: "email-click" };
+  const cta = anchor.dataset?.analyticsCta;
+  if (cta !== undefined)
+    return isCtaKind(cta) ? { name: "cta-click", data: { cta } } : null;
   if (anchor.download) {
     const file = FILE_EXTENSION.exec(anchor.download)?.[1]?.toLowerCase();
     return file ? { name: "download", data: { file } } : null;
@@ -28,7 +36,15 @@ export function clickInteraction(
   return { name: "outbound", data: { url: url.origin + url.pathname } };
 }
 
-function send(interaction: ClickInteraction) {
+const hasGlobalPrivacyControl = () =>
+  Boolean(
+    (navigator as Navigator & { globalPrivacyControl?: boolean })
+      .globalPrivacyControl,
+  );
+
+/** Reports an interaction unless the visitor sends Global Privacy Control. */
+export function sendInteraction(interaction: BeaconInteraction) {
+  if (hasGlobalPrivacyControl()) return;
   // keepalive lets the request finish when an outbound click leaves the page.
   fetch(ENDPOINT, {
     method: "POST",
@@ -38,11 +54,10 @@ function send(interaction: ClickInteraction) {
   }).catch(() => {});
 }
 
-/** Counts outbound links, downloads and explorer use; renders nothing. */
+/** Counts link clicks, downloads and explorer use; renders nothing. */
 export function InteractionTracker() {
   useEffect(() => {
-    const privacy = navigator as Navigator & { globalPrivacyControl?: boolean };
-    if (privacy.globalPrivacyControl) return;
+    if (hasGlobalPrivacyControl()) return;
 
     let page = location.pathname;
     const usedDemos = new Set<string>();
@@ -51,7 +66,7 @@ export function InteractionTracker() {
       const anchor = (event.target as Element | null)?.closest?.("a[href]");
       if (!(anchor instanceof HTMLAnchorElement)) return;
       const interaction = clickInteraction(anchor, location.host);
-      if (interaction) send(interaction);
+      if (interaction) sendInteraction(interaction);
     };
     const onDemoUse = (event: Event) => {
       const demo = (event.target as Element | null)
@@ -64,7 +79,7 @@ export function InteractionTracker() {
       }
       if (usedDemos.has(demo)) return;
       usedDemos.add(demo);
-      send({ name: "explorer-used", data: { demo } });
+      sendInteraction({ name: "explorer-used", data: { demo } });
     };
 
     document.addEventListener("click", onClick, true);
