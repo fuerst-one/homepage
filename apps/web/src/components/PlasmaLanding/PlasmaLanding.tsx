@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { LanguageSwitcher } from "../i18n/LanguageSwitcher";
+import { LogoMark } from "../LogoMark";
 import { recordVisitorInteraction } from "../VisitorProfile/profileStore";
 import { useLocale } from "../i18n/LocaleProvider";
 import { localizedLinkPath } from "@homepage/content/i18n";
@@ -673,7 +674,8 @@ export const PlasmaLanding = ({
           className="landing-wordmark"
           aria-label="FUERST.ONE home"
         >
-          FUERST.ONE<span aria-hidden="true">_</span>
+          <LogoMark className="landing-wordmark-mark" />
+          FUERST.ONE
         </Link>
         <div className="landing-header-actions">
           <LanguageSwitcher />

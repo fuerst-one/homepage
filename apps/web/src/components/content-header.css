@@ -42,6 +42,14 @@
   text-transform: none;
 }
 
+.content-header-brand-mark {
+  display: inline-block;
+  height: 1.15em;
+  width: auto;
+  margin-right: 0.7em;
+  vertical-align: -0.2em;
+}
+
 .content-header-name {
   color: #fff;
   font-size: clamp(1.125rem, 5vw, 1.5rem);

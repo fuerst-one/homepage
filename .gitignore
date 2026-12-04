@@ -20,6 +20,9 @@ coverage
 /ops/notion/project-visuals/
 /ops/notion/project-icons-review-*.json
 
+# Local icon exploration harness (variations, previews, proxy server).
+/ops/icon-harness/
+
 # production
 /build
 

@@ -34,9 +34,12 @@
   letter-spacing: 0.22em;
   font-weight: 700;
 }
-.landing-wordmark span {
-  color: #777;
-  margin-left: 3px;
+.landing-wordmark-mark {
+  display: inline-block;
+  height: 1.45em;
+  width: auto;
+  margin-right: 0.9em;
+  vertical-align: -0.35em;
 }
 .landing-header-actions {
   display: flex;

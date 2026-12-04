@@ -6,6 +6,7 @@ import { ContentNavLink } from "./ContentNavLink";
 import { ForYouNavLink } from "./VisitorProfile/ForYouNavLink";
 import type { Locale } from "@homepage/content/i18n";
 import { BackToTopButton } from "./BackToTopButton";
+import { LogoMark } from "./LogoMark";
 import { getCachedCvOwnerPublic } from "../server/content/getCachedCvOwner";
 import "./content-header.css";
 
@@ -86,7 +87,10 @@ export async function Layout({
               )}
             </div>
             <div className="content-header-person">
-              <span className="content-header-brand">FUERST.ONE</span>
+              <span className="content-header-brand">
+                <LogoMark className="content-header-brand-mark" />
+                FUERST.ONE
+              </span>
               <span className="content-header-name">{personName(locale)}</span>
               <span className="content-header-role">UX+AI Engineer</span>
             </div>
