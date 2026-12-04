@@ -61,7 +61,8 @@ Created by SQL in the Umami database (tables `report`, `segment`; owner `admin`,
 "fuerst.one" `68ed8bd4-4f24-497a-a752-e6b9e8431d4a`). Edit them in the Umami UI.
 
 - **Goals:** Enquiries (`enquiry-sent`), Outbound clicks, Downloads, Explorer use,
-  Email clicks (`email-click`), CTA clicks (`cta-click`).
+  Email clicks (`email-click`), CTA clicks (`cta-click`), Project views (`project-viewed`),
+  Searches (`search-used`).
 - **Funnels** (path steps: any `*` becomes a SQL `LIKE` wildcard; event steps can filter
   on event data, which only exists for enquiries sent since 2026-12-04):
   - "Contact page to enquiry" (`/*/contact` → `enquiry-sent`, 1 hour)
