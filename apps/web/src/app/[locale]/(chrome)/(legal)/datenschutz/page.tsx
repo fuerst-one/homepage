@@ -161,21 +161,21 @@ export default function DatenschutzPage() {
             Links zu anderen Websites (die Zieladresse ohne Parameter),
             Downloads aus dem Plasma-Playground (nur der Dateityp), die erste
             Nutzung des Projekt-Explorers auf einer Seite, welche Projekte
-            geöffnet werden (ihre öffentliche Kennung) und ob als Seite,
-            Fallstudie, in der Projektliste oder im Explorer, das erste Blättern
-            oder die Vollbildansicht in der Bildergalerie eines Projekts, die
-            von Ihnen gewählten Projektfilter und Explorer-Ansichten (nur Werte,
-            die in unseren öffentlichen Projektdaten vorkommen), die Nutzung der
-            Suchfelder mit einer groben Trefferzahl (keine, 1 bis 5 oder mehr),
-            aber nie Ihre Eingabe, Klicks auf E-Mail-Links (nicht die Adresse),
-            Klicks auf die Anfrage-, Angebots- und Zusammenarbeits-Schaltflächen
-            unserer Leistungsseiten (nur die Art der Schaltfläche) sowie den
-            Fortschritt im Anfrageformular: Beginn, Erreichen der
-            Zusammenfassung und erfolgreiches Senden. Dabei erfassen wir nur die
-            gewählte Leistung, das Angebot, die Art der Einstiegsseite und die
-            Art des Vorhabens, nie Ihre Eingaben oder Kontaktdaten und keine
-            Kennung, die die Statistik mit der gespeicherten Anfrage verknüpfen
-            würde.
+            geöffnet werden (ihre öffentliche Kennung und ihr Titel) und ob als
+            Seite, Fallstudie, in der Projektliste oder im Explorer, das erste
+            Blättern oder die Vollbildansicht in der Bildergalerie eines
+            Projekts, die von Ihnen gewählten Projektfilter und
+            Explorer-Ansichten (nur Werte, die in unseren öffentlichen
+            Projektdaten vorkommen), die Nutzung der Suchfelder mit einer groben
+            Trefferzahl (keine, 1 bis 5 oder mehr), aber nie Ihre Eingabe,
+            Klicks auf E-Mail-Links (nicht die Adresse), Klicks auf die
+            Anfrage-, Angebots- und Zusammenarbeits-Schaltflächen unserer
+            Leistungsseiten (nur die Art der Schaltfläche) sowie den Fortschritt
+            im Anfrageformular: Beginn, Erreichen der Zusammenfassung und
+            erfolgreiches Senden. Dabei erfassen wir nur die gewählte Leistung,
+            das Angebot, die Art der Einstiegsseite und die Art des Vorhabens,
+            nie Ihre Eingaben oder Kontaktdaten und keine Kennung, die die
+            Statistik mit der gespeicherten Anfrage verknüpfen würde.
           </p>
           <p>
             Um Besucher pro Tag zu zählen, bildet unser Server aus IP-Adresse,

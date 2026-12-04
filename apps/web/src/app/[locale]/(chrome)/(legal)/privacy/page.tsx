@@ -152,9 +152,9 @@ export default function PrivacyPage() {
             in the same way: clicks on links to other websites (the destination
             address without parameters), downloads from the Plasma playground
             (the file type only), the first use of the project explorer on a
-            page, which projects are opened (their public identifier) and
-            whether they were opened as a page, case study, in the project list
-            or the explorer, the first browsing or full-size view of a
+            page, which projects are opened (their public identifier and title)
+            and whether they were opened as a page, case study, in the project
+            list or the explorer, the first browsing or full-size view of a
             project&apos;s image gallery, the project filters and explorer views
             you choose (only values that occur in our public project data), the
             use of the search fields with a rough number of results (none, 1 to

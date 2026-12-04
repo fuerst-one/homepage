@@ -250,13 +250,6 @@ test("analytics beacons use their own rate-limit budget", () => {
 });
 
 test("project, gallery, filter and search events accept only fixed shapes", () => {
-  const { isKnownInteraction } = loadTs(
-    new URL(
-      "../apps/web/src/server/analytics/interactionEvents.ts",
-      import.meta.url,
-    ),
-  );
-  assert.equal(typeof isKnownInteraction, "function");
   const accepted = [
     { name: "project-viewed", data: { project: "homebears", via: "dialog" } },
     {
@@ -289,7 +282,7 @@ test("project, gallery, filter and search events accept only fixed shapes", () =
 });
 
 test("project and filter events must name real projects, terms and lenses", () => {
-  const { isKnownInteraction } = loadTs(
+  const { resolveCatalogInteraction } = loadTs(
     new URL(
       "../apps/web/src/server/analytics/interactionEvents.ts",
       import.meta.url,
@@ -301,43 +294,63 @@ test("project and filter events must name real projects, terms and lenses", () =
       { id: "industries:Fintech", facet: "industries", value: "Fintech" },
     ],
   };
-  const known = (interaction) => isKnownInteraction(interaction, catalog);
-  assert.equal(
-    known({
+  const resolve = (interaction) =>
+    resolveCatalogInteraction(interaction, catalog);
+  assert.deepEqual(
+    resolve({
       name: "project-viewed",
       data: { project: "homebears", via: "page" },
     }),
-    true,
+    {
+      name: "project-viewed",
+      data: { project: "homebears", title: "Homebears", via: "page" },
+    },
+  );
+  assert.deepEqual(
+    resolve({
+      name: "gallery-used",
+      data: { project: "homebears", action: "fullscreen" },
+    }),
+    {
+      name: "gallery-used",
+      data: { project: "homebears", title: "Homebears", action: "fullscreen" },
+    },
   );
   assert.equal(
-    known({
+    resolve({
       name: "gallery-used",
       data: { project: "unknown", action: "browse" },
     }),
-    false,
+    null,
   );
-  assert.equal(
-    known({ name: "filter-applied", data: { filter: "industries:Fintech" } }),
-    true,
+  const filter = {
+    name: "filter-applied",
+    data: { filter: "industries:Fintech" },
+  };
+  assert.deepEqual(resolve(filter), filter);
+  for (const unknown of ["industries:Alex Smith", "lens:anything"])
+    assert.equal(
+      resolve({ name: "filter-applied", data: { filter: unknown } }),
+      null,
+    );
+  assert.deepEqual(
+    resolve({ name: "filter-applied", data: { filter: "lens:product" } }),
+    { name: "filter-applied", data: { filter: "lens:product" } },
   );
+  const search = {
+    name: "search-used",
+    data: { area: "landing", results: "6+" },
+  };
+  assert.equal(resolve(search), search);
+});
+
+test("a beacon cannot supply its own project title", () => {
   assert.equal(
-    known({
-      name: "filter-applied",
-      data: { filter: "industries:Alex Smith" },
+    parseInteraction({
+      name: "project-viewed",
+      data: { project: "homebears", via: "page", title: "Spoofed" },
     }),
-    false,
-  );
-  assert.equal(
-    known({ name: "filter-applied", data: { filter: "lens:product" } }),
-    true,
-  );
-  assert.equal(
-    known({ name: "filter-applied", data: { filter: "lens:anything" } }),
-    false,
-  );
-  assert.equal(
-    known({ name: "search-used", data: { area: "landing", results: "6+" } }),
-    true,
+    null,
   );
 });
 

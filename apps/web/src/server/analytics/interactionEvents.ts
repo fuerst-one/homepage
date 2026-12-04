@@ -17,7 +17,21 @@ import type { AnalyticsConfig, UmamiSend } from "./umami";
 
 /** Only the server reports these, so the beacon endpoint never accepts them. */
 type ServerInteraction = { name: "enquiry-sent"; data: EnquiryEventData };
-export type Interaction = BeaconInteraction | ServerInteraction;
+type ProjectInteraction = Extract<
+  BeaconInteraction,
+  { name: "project-viewed" | "gallery-used" }
+>;
+/** The server adds the project's public title so Umami lists readable names. */
+type TitledProjectInteraction = {
+  [Name in ProjectInteraction["name"]]: {
+    name: Name;
+    data: Extract<ProjectInteraction, { name: Name }>["data"] & {
+      title: string;
+    };
+  };
+}[ProjectInteraction["name"]];
+export type Interaction =
+  BeaconInteraction | ServerInteraction | TitledProjectInteraction;
 
 const URL_MAX_LENGTH = 200;
 const PROJECT_ID = /^[a-zA-Z0-9-]{1,100}$/;
@@ -115,24 +129,35 @@ export const namesCatalogEntry = (interaction: BeaconInteraction) =>
 
 /**
  * Projects and filter values must exist in the public catalog, so a crafted
- * beacon cannot place arbitrary text into the statistics.
+ * beacon cannot place arbitrary text into the statistics. Project events get
+ * the catalog's title; null means the event names something unknown.
  */
-export function isKnownInteraction(
+export function resolveCatalogInteraction(
   interaction: BeaconInteraction,
   catalog: ProfileCatalog,
-) {
+): Interaction | null {
   if (
     interaction.name === "project-viewed" ||
     interaction.name === "gallery-used"
-  )
-    return catalog.projects.some(({ id }) => id === interaction.data.project);
+  ) {
+    const project = catalog.projects.find(
+      ({ id }) => id === interaction.data.project,
+    );
+    if (!project) return null;
+    const { project: id, ...rest } = interaction.data;
+    return {
+      name: interaction.name,
+      data: { project: id, title: project.name, ...rest },
+    } as TitledProjectInteraction;
+  }
   if (interaction.name === "filter-applied") {
     const { filter } = interaction.data;
-    return filter.startsWith("lens:")
+    const known = filter.startsWith("lens:")
       ? EXPLORER_LENSES.has(filter.slice("lens:".length))
       : catalog.terms.some(({ id }) => id === filter);
+    return known ? interaction : null;
   }
-  return true;
+  return interaction;
 }
 
 function referringPagePath(referer: string | null, ownHost: string) {

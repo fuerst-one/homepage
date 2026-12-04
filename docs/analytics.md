@@ -23,23 +23,23 @@ How visitor statistics for fuerst.one work and are operated. Design and reasonin
 
 ## Events
 
-| Event              | Sent by                                                                                                                                                 | Data                                                                   |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| page view          | `proxy.ts`                                                                                                                                              | path + UTM, referrer domain, language, country                         |
-| page view (client) | `InteractionTracker` on pathname change → `/api/analytics/events`                                                                                       | path only, language, country; no referrer or fingerprint               |
-| `outbound`         | `InteractionTracker` → `/api/analytics/events`                                                                                                          | `url`: destination origin + path                                       |
-| `download`         | same                                                                                                                                                    | `file`: file type (Plasma exports)                                     |
-| `explorer-used`    | same, once per page                                                                                                                                     | `demo`: `explorer`                                                     |
-| `email-click`      | same, any `mailto:` link                                                                                                                                | none (the page URL shows where)                                        |
-| `cta-click`        | same, links with `data-analytics-cta`                                                                                                                   | `cta`: `enquiry`, `offer` or `collaboration`                           |
-| `project-viewed`   | `InteractionTracker` (project page / case study via `data-profile-project` in `main`), `ProjectDetailDialog`, both explorers; once per project and page | `project`: id, `via`: `page`, `case-study`, `dialog`, `explorer`       |
-| `gallery-used`     | `ProjectScreenshots`, once per project, action and page                                                                                                 | `project`, `action`: `browse` or `fullscreen`                          |
-| `filter-applied`   | project filters (tags, charts, console, presets), explorer lens and sector                                                                              | `filter`: `<facet>:<value>` or `lens:<id>`                             |
-| `search-used`      | project search and landing search after a 1.5 s pause; "search by meaning" on result                                                                    | `area`: `projects`, `meaning`, `landing`; `results`: `0`, `1-5`, `6+`  |
-| `enquiry-started`  | `EnquiryFlow`, first edit of the form                                                                                                                   | offering: `source`, `service`, `offer`, `intent` (each only when set)  |
-| `enquiry-reviewed` | `EnquiryFlow`, summary step or first send                                                                                                               | offering                                                               |
-| `enquiry-sent`     | `api/enquiries` after a successful save                                                                                                                 | offering                                                               |
-| `profile_<kind>`   | `api/profile/events` (shared profile signals)                                                                                                           | subject, strength, preference; own random salt, not joined to sessions |
+| Event              | Sent by                                                                                                                                                 | Data                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| page view          | `proxy.ts`                                                                                                                                              | path + UTM, referrer domain, language, country                                                  |
+| page view (client) | `InteractionTracker` on pathname change → `/api/analytics/events`                                                                                       | path only, language, country; no referrer or fingerprint                                        |
+| `outbound`         | `InteractionTracker` → `/api/analytics/events`                                                                                                          | `url`: destination origin + path                                                                |
+| `download`         | same                                                                                                                                                    | `file`: file type (Plasma exports)                                                              |
+| `explorer-used`    | same, once per page                                                                                                                                     | `demo`: `explorer`                                                                              |
+| `email-click`      | same, any `mailto:` link                                                                                                                                | none (the page URL shows where)                                                                 |
+| `cta-click`        | same, links with `data-analytics-cta`                                                                                                                   | `cta`: `enquiry`, `offer` or `collaboration`                                                    |
+| `project-viewed`   | `InteractionTracker` (project page / case study via `data-profile-project` in `main`), `ProjectDetailDialog`, both explorers; once per project and page | `project`: id, `title` (added by the server), `via`: `page`, `case-study`, `dialog`, `explorer` |
+| `gallery-used`     | `ProjectScreenshots`, once per project, action and page                                                                                                 | `project`, `title` (server), `action`: `browse` or `fullscreen`                                 |
+| `filter-applied`   | project filters (tags, charts, console, presets), explorer lens and sector                                                                              | `filter`: `<facet>:<value>` or `lens:<id>`                                                      |
+| `search-used`      | project search and landing search after a 1.5 s pause; "search by meaning" on result                                                                    | `area`: `projects`, `meaning`, `landing`; `results`: `0`, `1-5`, `6+`                           |
+| `enquiry-started`  | `EnquiryFlow`, first edit of the form                                                                                                                   | offering: `source`, `service`, `offer`, `intent` (each only when set)                           |
+| `enquiry-reviewed` | `EnquiryFlow`, summary step or first send                                                                                                               | offering                                                                                        |
+| `enquiry-sent`     | `api/enquiries` after a successful save                                                                                                                 | offering                                                                                        |
+| `profile_<kind>`   | `api/profile/events` (shared profile signals)                                                                                                           | subject, strength, preference; own random salt, not joined to sessions                          |
 
 "Offering" is `enquiryEventData` in `packages/content/src/enquiry.ts`: the enquiry's
 selected service, offer, entry source and intent. Never the project id, the brief, contact
@@ -47,7 +47,7 @@ details or the enquiry id, so statistics cannot be joined to a stored enquiry.
 
 `project-viewed`, `gallery-used` and `filter-applied` are checked against the public
 profile catalog (`getProfileCatalog`, cached 5 minutes in the beacon route) after the 204
-reply; unknown projects, filter values outside the profile facets (e.g. `status`,
+reply, and project events get the catalog's English `title` there (a beacon cannot send its own); unknown projects, filter values outside the profile facets (e.g. `status`,
 `featured`) and unknown lenses are dropped. Search text never leaves the page.
 
 Mark a call to action with `data-analytics-cta="enquiry|offer|collaboration"`; new kinds

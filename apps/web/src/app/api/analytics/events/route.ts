@@ -2,7 +2,7 @@ import { after, NextRequest } from "next/server";
 import { checkRateLimit } from "../../../../server/api/rateLimit";
 import {
   buildInteractionEvent,
-  isKnownInteraction,
+  resolveCatalogInteraction,
   namesCatalogEntry,
   parseInteraction,
 } from "../../../../server/analytics/interactionEvents";
@@ -35,12 +35,12 @@ function cachedCatalog() {
   return catalog.value;
 }
 
-async function isCountable(interaction: BeaconInteraction) {
-  if (!namesCatalogEntry(interaction)) return true;
+async function countable(interaction: BeaconInteraction) {
+  if (!namesCatalogEntry(interaction)) return interaction;
   try {
-    return isKnownInteraction(interaction, await cachedCatalog());
+    return resolveCatalogInteraction(interaction, await cachedCatalog());
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -84,15 +84,19 @@ export async function POST(request: NextRequest) {
   if (!pagePath && !interaction) return reply(400);
 
   const config = getAnalyticsConfig();
-  const send =
-    config &&
-    (pagePath
-      ? buildClientPageView(request, pagePath, config)
-      : interaction && buildInteractionEvent(request, interaction, config));
-  if (config && send)
+  if (!config) return reply(204);
+  if (pagePath) {
+    const view = buildClientPageView(request, pagePath, config);
+    if (view) after(() => sendToUmami(config, view));
+  } else if (interaction) {
+    const receivedAt = new Date();
     after(async () => {
-      if (!interaction || (await isCountable(interaction)))
-        await sendToUmami(config, send);
+      const resolved = await countable(interaction);
+      const send =
+        resolved &&
+        buildInteractionEvent(request, resolved, config, receivedAt);
+      if (send) await sendToUmami(config, send);
     });
+  }
   return reply(204);
 }
