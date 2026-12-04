@@ -314,3 +314,15 @@ test("enquiry event data keeps only the offering selection", () => {
   );
   assert.deepEqual(enquiryEventData({ intent: "", context: {} }), {});
 });
+
+test("enquiry context and event data reject non-string sources", () => {
+  const { enquiryContext, parseEnquiryEventData } = loadTs(
+    new URL("../packages/content/src/enquiry.ts", import.meta.url),
+  );
+  assert.deepEqual(enquiryContext({ source: ["service"] }), {});
+  assert.equal(parseEnquiryEventData({ source: ["service"] }), null);
+  assert.equal(
+    parseEnquiryEventData({ source: { toString: () => "home" } }),
+    null,
+  );
+});

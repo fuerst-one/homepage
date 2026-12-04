@@ -61,8 +61,13 @@ const uuid =
 export function enquiryContext(value: unknown): EnquiryContext {
   if (!isRecord(value)) return {};
   const result: EnquiryContext = {};
-  if (["home", "hire", "service", "project"].includes(String(value.source)))
-    result.source = value.source as EnquiryContext["source"];
+  if (
+    value.source === "home" ||
+    value.source === "hire" ||
+    value.source === "service" ||
+    value.source === "project"
+  )
+    result.source = value.source;
   if (
     typeof value.projectId === "string" &&
     /^[a-zA-Z0-9-]{1,100}$/.test(value.projectId)
