@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { loadTs } from "./helpers/load-ts.mjs";
 
-const { buildPageView } = loadTs(
+const { buildPageView, buildClientPageView, parsePageViewBeacon } = loadTs(
   new URL("../apps/web/src/server/analytics/pageView.ts", import.meta.url),
 );
 const { buildProfileSignalEvents } = loadTs(
@@ -57,10 +57,11 @@ test("a document navigation becomes a minimal Umami page view", () => {
   });
 });
 
-test("client navigations count, prefetches and other requests do not", () => {
+test("only full page loads count on the server; client navigations do not", () => {
   const counted = (path, headers, method) =>
     buildPageView(request(path, headers, method), config, day) !== null;
-  assert.equal(counted("/de", { "sec-fetch-dest": "", rsc: "1" }), true);
+  assert.equal(counted("/de"), true);
+  assert.equal(counted("/de", { "sec-fetch-dest": "", rsc: "1" }), false);
   assert.equal(
     counted("/en/hire", { rsc: "1", "next-router-prefetch": "1" }),
     false,
@@ -197,4 +198,56 @@ test("shared profile signals become anonymous Umami events", () => {
     ],
   );
   assert.deepEqual(sends[0].headers, { "user-agent": browser });
+});
+
+test("a page-view beacon accepts only a bare page path", () => {
+  assert.equal(
+    parsePageViewBeacon({ type: "pageview", path: "/en/projects" }),
+    "/en/projects",
+  );
+  for (const input of [
+    null,
+    { type: "pageview" },
+    { type: "pageview", path: "/fr/projects" },
+    { type: "pageview", path: "/en/projects?facet=ai" },
+    { type: "pageview", path: "/api/projects" },
+    { type: "pageview", path: "/en/" + "a".repeat(300) },
+    { type: "pageview", path: "/en", extra: 1 },
+    { name: "outbound", data: { url: "https://x.dev" } },
+  ])
+    assert.equal(parsePageViewBeacon(input), null, JSON.stringify(input));
+});
+
+test("a client page view joins the server session without referrer or fingerprint", () => {
+  const beacon = {
+    method: "POST",
+    nextUrl: new URL("/api/analytics/events", "https://fuerst.one"),
+    headers: new Headers({
+      "user-agent": browser,
+      "x-forwarded-for": "203.0.113.7, 10.0.0.1",
+      "accept-language": "de-DE,de;q=0.9",
+      "x-vercel-ip-country": "DE",
+      referer: "https://www.google.com/",
+    }),
+  };
+  const view = buildClientPageView(
+    beacon,
+    "/en/services/ai-automation",
+    config,
+    day,
+  );
+  const serverView = buildPageView(request("/en"), config, day);
+  assert.deepEqual(view.payload, {
+    website: "site-1",
+    hostname: "fuerst.one",
+    url: "/en/services/ai-automation",
+    language: "de-DE",
+    salt: serverView.payload.salt,
+  });
+  assert.deepEqual(view.headers, {
+    "user-agent": browser,
+    "x-vercel-ip-country": "DE",
+  });
+  beacon.headers.set("sec-gpc", "1");
+  assert.equal(buildClientPageView(beacon, "/en", config, day), null);
 });

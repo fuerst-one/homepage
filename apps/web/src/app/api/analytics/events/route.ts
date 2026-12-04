@@ -5,6 +5,10 @@ import {
   parseInteraction,
 } from "../../../../server/analytics/interactionEvents";
 import {
+  buildClientPageView,
+  parsePageViewBeacon,
+} from "../../../../server/analytics/pageView";
+import {
   getAnalyticsConfig,
   sendToUmami,
 } from "../../../../server/analytics/umami";
@@ -41,16 +45,22 @@ export async function POST(request: NextRequest) {
     return reply(415);
   const body = await readLimitedBody(request);
   if (body === null) return reply(413);
-  let interaction;
+  let input: unknown;
   try {
-    interaction = parseInteraction(JSON.parse(body));
+    input = JSON.parse(body);
   } catch {
     return reply(400);
   }
-  if (!interaction) return reply(400);
+  const pagePath = parsePageViewBeacon(input);
+  const interaction = pagePath ? null : parseInteraction(input);
+  if (!pagePath && !interaction) return reply(400);
 
   const config = getAnalyticsConfig();
-  const send = config && buildInteractionEvent(request, interaction, config);
+  const send =
+    config &&
+    (pagePath
+      ? buildClientPageView(request, pagePath, config)
+      : interaction && buildInteractionEvent(request, interaction, config));
   if (config && send) after(() => sendToUmami(config, send));
   return reply(204);
 }

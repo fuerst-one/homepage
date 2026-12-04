@@ -145,18 +145,21 @@ export default function PrivacyPage() {
             from your IP address. Your IP address is not passed to Umami.
           </p>
           <p>
-            Our own pages also report a few interactions to our server, which
-            passes them to Umami in the same way: clicks on links to other
-            websites (the destination address without parameters), downloads
-            from the Plasma playground (the file type only), the first use of
-            the project explorer on a page, clicks on email links (not the
-            address), clicks on the enquiry, offer and collaboration buttons of
-            our service pages (only which kind of button), and the progress of
-            the enquiry form: starting it, reaching its summary and sending it
-            successfully. For the enquiry form we record only the service,
-            offer, entry page type and kind of project you selected, never what
-            you write or your contact details, and no identifier that would link
-            the statistics to the stored enquiry.
+            When you move between pages within this website, our own script
+            reports the new page address (without any parameters) to our server,
+            which records it as a page view in the same way. Our own pages also
+            report a few interactions to our server, which passes them to Umami
+            in the same way: clicks on links to other websites (the destination
+            address without parameters), downloads from the Plasma playground
+            (the file type only), the first use of the project explorer on a
+            page, clicks on email links (not the address), clicks on the
+            enquiry, offer and collaboration buttons of our service pages (only
+            which kind of button), and the progress of the enquiry form:
+            starting it, reaching its summary and sending it successfully. For
+            the enquiry form we record only the service, offer, entry page type
+            and kind of project you selected, never what you write or your
+            contact details, and no identifier that would link the statistics to
+            the stored enquiry.
           </p>
           <p>
             To count visitors per day, our server forms a keyed hash from your

@@ -30,8 +30,14 @@ const FINGERPRINT_HEADERS = [
   "upgrade-insecure-requests",
 ];
 const FINGERPRINT_VALUE_LENGTH = 200;
+const PAGE_PATH_MAX_LENGTH = 200;
+const BARE_PATH = /^[A-Za-z0-9/_-]+$/;
 
-function isPageNavigation({ method, nextUrl: url, headers }: PageRequest) {
+/**
+ * Full page loads only. Client navigations often reuse a prefetched page and
+ * never reach the server, so the browser reports all of them as beacons instead.
+ */
+function isPageLoad({ method, nextUrl: url, headers }: PageRequest) {
   if (method !== "GET" || !isPagePath(url.pathname)) return false;
   if (
     headers.has("next-router-prefetch") ||
@@ -39,9 +45,7 @@ function isPageNavigation({ method, nextUrl: url, headers }: PageRequest) {
     headers.get("purpose") === "prefetch"
   )
     return false;
-  return (
-    headers.get("rsc") === "1" || headers.get("sec-fetch-dest") === "document"
-  );
+  return headers.get("sec-fetch-dest") === "document";
 }
 
 function campaignQuery(url: URL) {
@@ -137,7 +141,7 @@ export function buildPageView(
   now = new Date(),
 ): UmamiSend | null {
   const visitor = visitorIdentity(request, config, now);
-  if (!visitor || !isPageNavigation(request)) return null;
+  if (!visitor || !isPageLoad(request)) return null;
 
   const { nextUrl: url, headers } = request;
   const referrer = externalReferrerOrigin(headers.get("referer"), url.host);
@@ -150,6 +154,42 @@ export function buildPageView(
       ...(referrer && { referrer }),
       ...(language && { language }),
       data: headerFingerprint(headers),
+      salt: visitor.salt,
+    },
+    headers: visitor.headers,
+  };
+}
+
+/** The path of a client navigation beacon; null unless it is a bare page path. */
+export function parsePageViewBeacon(input: unknown): string | null {
+  if (typeof input !== "object" || input === null || Array.isArray(input))
+    return null;
+  const { type, path, ...rest } = input as Record<string, unknown>;
+  if (type !== "pageview" || Object.keys(rest).length) return null;
+  return typeof path === "string" &&
+    path.length <= PAGE_PATH_MAX_LENGTH &&
+    BARE_PATH.test(path) &&
+    isPagePath(path)
+    ? path
+    : null;
+}
+
+/** A page view the browser reported after a client navigation. */
+export function buildClientPageView(
+  request: VisitorRequest & { nextUrl: URL },
+  path: string,
+  config: Pick<AnalyticsConfig, "websiteId" | "saltSecret">,
+  now = new Date(),
+): UmamiSend | null {
+  const visitor = visitorIdentity(request, config, now);
+  if (!visitor) return null;
+  const language = primaryLanguage(request.headers.get("accept-language"));
+  return {
+    payload: {
+      website: config.websiteId,
+      hostname: request.nextUrl.hostname,
+      url: path,
+      ...(language && { language }),
       salt: visitor.salt,
     },
     headers: visitor.headers,

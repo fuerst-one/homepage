@@ -153,11 +153,14 @@ export default function DatenschutzPage() {
             übermittelt.
           </p>
           <p>
-            Unsere eigenen Seiten melden außerdem einige Interaktionen an
-            unseren Server, der sie auf dieselbe Weise an Umami weitergibt:
-            Klicks auf Links zu anderen Websites (die Zieladresse ohne
-            Parameter), Downloads aus dem Plasma-Playground (nur der Dateityp),
-            die erste Nutzung des Projekt-Explorers auf einer Seite, Klicks auf
+            Wechseln Sie innerhalb dieser Website die Seite, meldet unser
+            eigenes Skript die neue Seitenadresse (ohne Parameter) an unseren
+            Server, der sie auf dieselbe Weise als Seitenaufruf erfasst. Unsere
+            eigenen Seiten melden außerdem einige Interaktionen an unseren
+            Server, der sie auf dieselbe Weise an Umami weitergibt: Klicks auf
+            Links zu anderen Websites (die Zieladresse ohne Parameter),
+            Downloads aus dem Plasma-Playground (nur der Dateityp), die erste
+            Nutzung des Projekt-Explorers auf einer Seite, Klicks auf
             E-Mail-Links (nicht die Adresse), Klicks auf die Anfrage-, Angebots-
             und Zusammenarbeits-Schaltflächen unserer Leistungsseiten (nur die
             Art der Schaltfläche) sowie den Fortschritt im Anfrageformular:

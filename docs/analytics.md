@@ -5,7 +5,11 @@ How visitor statistics for fuerst.one work and are operated. Design and reasonin
 
 ## Principles
 
-- **Server-side, no Umami script.** Page views are reported from `apps/web/src/proxy.ts`.
+- **Server-side, no Umami script.** Full page loads are reported from
+  `apps/web/src/proxy.ts`. Client navigations often reuse a page Next.js prefetched and
+  never reach the server, so `InteractionTracker` reports every pathname change as a
+  page-view beacon (`{type: "pageview", path}`) and the proxy counts only
+  `sec-fetch-dest: document` requests.
   A few interactions are reported by our own small script to our own API, which forwards
   them. The browser never contacts `stats.fuerst.one` and nothing is stored on the device,
   so no consent banner is needed (legitimate interest, Art. 6(1)(f) GDPR). The privacy
@@ -19,18 +23,19 @@ How visitor statistics for fuerst.one work and are operated. Design and reasonin
 
 ## Events
 
-| Event              | Sent by                                        | Data                                                                   |
-| ------------------ | ---------------------------------------------- | ---------------------------------------------------------------------- |
-| page view          | `proxy.ts`                                     | path + UTM, referrer domain, language, country                         |
-| `outbound`         | `InteractionTracker` → `/api/analytics/events` | `url`: destination origin + path                                       |
-| `download`         | same                                           | `file`: file type (Plasma exports)                                     |
-| `explorer-used`    | same, once per page                            | `demo`: `explorer`                                                     |
-| `email-click`      | same, any `mailto:` link                       | none (the page URL shows where)                                        |
-| `cta-click`        | same, links with `data-analytics-cta`          | `cta`: `enquiry`, `offer` or `collaboration`                           |
-| `enquiry-started`  | `EnquiryFlow`, first edit of the form          | offering: `source`, `service`, `offer`, `intent` (each only when set)  |
-| `enquiry-reviewed` | `EnquiryFlow`, summary step or first send      | offering                                                               |
-| `enquiry-sent`     | `api/enquiries` after a successful save        | offering                                                               |
-| `profile_<kind>`   | `api/profile/events` (shared profile signals)  | subject, strength, preference; own random salt, not joined to sessions |
+| Event              | Sent by                                                           | Data                                                                   |
+| ------------------ | ----------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| page view          | `proxy.ts`                                                        | path + UTM, referrer domain, language, country                         |
+| page view (client) | `InteractionTracker` on pathname change → `/api/analytics/events` | path only, language, country; no referrer or fingerprint               |
+| `outbound`         | `InteractionTracker` → `/api/analytics/events`                    | `url`: destination origin + path                                       |
+| `download`         | same                                                              | `file`: file type (Plasma exports)                                     |
+| `explorer-used`    | same, once per page                                               | `demo`: `explorer`                                                     |
+| `email-click`      | same, any `mailto:` link                                          | none (the page URL shows where)                                        |
+| `cta-click`        | same, links with `data-analytics-cta`                             | `cta`: `enquiry`, `offer` or `collaboration`                           |
+| `enquiry-started`  | `EnquiryFlow`, first edit of the form                             | offering: `source`, `service`, `offer`, `intent` (each only when set)  |
+| `enquiry-reviewed` | `EnquiryFlow`, summary step or first send                         | offering                                                               |
+| `enquiry-sent`     | `api/enquiries` after a successful save                           | offering                                                               |
+| `profile_<kind>`   | `api/profile/events` (shared profile signals)                     | subject, strength, preference; own random salt, not joined to sessions |
 
 "Offering" is `enquiryEventData` in `packages/content/src/enquiry.ts`: the enquiry's
 selected service, offer, entry source and intent. Never the project id, the brief, contact

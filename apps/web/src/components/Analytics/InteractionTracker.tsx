@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { isCtaKind, type BeaconInteraction } from "../../lib/analyticsEvents";
 
 const ENDPOINT = "/api/analytics/events";
@@ -42,20 +43,38 @@ const hasGlobalPrivacyControl = () =>
       .globalPrivacyControl,
   );
 
-/** Reports an interaction unless the visitor sends Global Privacy Control. */
-export function sendInteraction(interaction: BeaconInteraction) {
-  if (hasGlobalPrivacyControl()) return;
+function post(body: unknown) {
   // keepalive lets the request finish when an outbound click leaves the page.
   fetch(ENDPOINT, {
     method: "POST",
     keepalive: true,
     headers: { "content-type": "application/json" },
-    body: JSON.stringify(interaction),
+    body: JSON.stringify(body),
   }).catch(() => {});
 }
 
-/** Counts link clicks, downloads and explorer use; renders nothing. */
+/** Reports an interaction unless the visitor sends Global Privacy Control. */
+export function sendInteraction(interaction: BeaconInteraction) {
+  if (!hasGlobalPrivacyControl()) post(interaction);
+}
+
+// Module scope outlives the [locale] layout, which remounts on a language
+// switch; the server already counted the path the document was loaded with.
+let lastCountedPath = typeof location === "undefined" ? "" : location.pathname;
+
+/** Counts client navigations, which never reach the server as page loads. */
+function useClientPageViews() {
+  const pathname = usePathname();
+  useEffect(() => {
+    if (!pathname || pathname === lastCountedPath) return;
+    lastCountedPath = pathname;
+    if (!hasGlobalPrivacyControl()) post({ type: "pageview", path: pathname });
+  }, [pathname]);
+}
+
+/** Counts client navigations, link clicks, downloads and explorer use; renders nothing. */
 export function InteractionTracker() {
+  useClientPageViews();
   useEffect(() => {
     if (hasGlobalPrivacyControl()) return;
 
