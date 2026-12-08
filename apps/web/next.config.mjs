@@ -13,6 +13,8 @@ const projectSlugs = JSON.parse(
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "standalone",
+  // Traefik compresses instead; it serves brotli and zstd, Next only gzip.
+  compress: false,
   transpilePackages: [
     "@homepage/content",
     "@homepage/database",
@@ -25,6 +27,16 @@ const nextConfig = {
     // Keep build memory bounded while pages read the same public publication.
     cpus: 1,
     staticGenerationMaxConcurrency: 1,
+  },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Strict-Transport-Security", value: "max-age=63072000" },
+        ],
+      },
+    ];
   },
   async redirects() {
     return [

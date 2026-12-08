@@ -19,8 +19,10 @@ ENV NEXT_TELEMETRY_DISABLED=1
 RUN --mount=type=secret,id=KNOWLEDGE_DATABASE_URL,env=KNOWLEDGE_DATABASE_URL \
     --mount=type=secret,id=KNOWLEDGE_DATABASE_CA_CERT,env=KNOWLEDGE_DATABASE_CA_CERT \
     pnpm --filter @homepage/web build
+# The image cache directory exists node-owned so a fresh named volume mounted there inherits that owner.
 RUN cp -r apps/web/public apps/web/.next/standalone/apps/web/ \
- && cp -r apps/web/.next/static apps/web/.next/standalone/apps/web/.next/
+ && cp -r apps/web/.next/static apps/web/.next/standalone/apps/web/.next/ \
+ && mkdir -p apps/web/.next/standalone/apps/web/.next/cache/images
 
 FROM node:24-alpine
 WORKDIR /app
