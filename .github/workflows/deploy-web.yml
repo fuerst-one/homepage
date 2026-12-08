@@ -1,0 +1,117 @@
+# Builds the web image on GitHub's runners, pushes it to GHCR and has Coolify pull and start it.
+# The Coolify host only runs the container; it never builds. Same approach as RoadTrippin and Homebears.
+name: Deploy web
+
+on:
+  push:
+    branches: [main]
+    # Keep in step with the COPY lines of ops/web/Dockerfile: a path missing here ships a stale image.
+    paths:
+      - apps/web/**
+      - packages/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - tsconfig.base.json
+      - ops/web/**
+      - .github/workflows/deploy-web.yml
+  workflow_dispatch:
+
+# One deploy at a time, in push order: a later push must not deploy before an earlier one finished.
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/homepage-web
+  # Coolify application "homepage-web".
+  COOLIFY_APP_UUID: ${{ vars.COOLIFY_WEB_APP_UUID }}
+
+jobs:
+  build:
+    # A dispatch on another branch would ship that branch to production.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ops/web/Dockerfile
+          build-args: |
+            NEXT_PUBLIC_KNOWLEDGE_ASSISTANT_ENABLED=${{ vars.NEXT_PUBLIC_KNOWLEDGE_ASSISTANT_ENABLED }}
+          # Pages are prerendered from the published content, so the build reads the database.
+          secrets: |
+            KNOWLEDGE_DATABASE_URL=${{ secrets.KNOWLEDGE_DATABASE_URL }}
+            KNOWLEDGE_DATABASE_CA_CERT=${{ secrets.KNOWLEDGE_DATABASE_CA_CERT }}
+          # One plain manifest per push: attestations would add untagged GHCR versions that the prune
+          # job counts and could delete from under a kept tag.
+          provenance: false
+          sbom: false
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:main
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy through Coolify
+        shell: bash
+        env:
+          COOLIFY_URL: ${{ vars.COOLIFY_URL }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          TAG: ${{ github.sha }}
+        run: |
+          api() {
+            curl --fail -sS --retry 5 --retry-all-errors --max-time 30 -X "$1" \
+              -H "Authorization: Bearer $COOLIFY_TOKEN" -H "Content-Type: application/json" \
+              ${3:+--data "$3"} "${COOLIFY_URL%/}/api/v1$2"
+          }
+          api PATCH "/applications/$COOLIFY_APP_UUID" "{\"docker_registry_image_tag\":\"$TAG\"}" > /dev/null
+          deployment=$(api GET "/deploy?uuid=$COOLIFY_APP_UUID&force=false" | jq -r '.deployments[0].deployment_uuid // empty')
+          [ -n "$deployment" ] || { echo "Coolify did not queue a deployment"; exit 1; }
+          echo "Deployment $deployment queued for $TAG"
+          for _ in $(seq 120); do
+            status=$(api GET "/deployments/$deployment" | jq -r .status)
+            case "$status" in
+              finished) echo "Deployed"; exit 0 ;;
+              queued|in_progress) sleep 10 ;;
+              *) echo "Deployment $status"; exit 1 ;;
+            esac
+          done
+          echo "Deployment did not finish within 20 minutes"; exit 1
+
+  prune:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      # Keeps the newest 15 versions for rollbacks; private GHCR storage counts against the plan.
+      - name: Delete all but the newest 15 versions
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSIONS: /users/${{ github.repository_owner }}/packages/container/homepage-web/versions
+        run: |
+          gh api --paginate "$VERSIONS?per_page=100" --jq '.[] | "\(.created_at) \(.id)"' \
+            | sort -r | tail -n +16 | cut -d' ' -f2 | while read -r id; do
+            echo "Deleting version $id"
+            gh api --method DELETE "$VERSIONS/$id"
+          done

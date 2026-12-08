@@ -53,25 +53,24 @@ export default function DatenschutzPage() {
         Hosting und technische Zugriffsdaten
       </h2>
       <p>
-        Diese Website wird von Vercel Inc., USA, gehostet. Bei der Auslieferung
-        der Website werden Ihre IP-Adresse, die aufgerufene URL, der Zeitpunkt
-        des Abrufs, Angaben zu Browser und Betriebssystem sowie eine vom Browser
-        gegebenenfalls übermittelte verweisende URL verarbeitet. Technische
-        Zugriffs- und Fehlerprotokolle können verarbeitet werden, um die
-        Verfügbarkeit sicherzustellen, Fehler zu beheben und Missbrauch
-        abzuwehren. Rechtsgrundlage ist unser berechtigtes Interesse am sicheren
-        und zuverlässigen Betrieb der Website nach Art. 6 Abs. 1 lit. f DSGVO.
-        Diese technischen Vorgänge sind von einer Besucheranalyse zu
-        unterscheiden.
+        Diese Website wird auf unserem Server bei der Hetzner Online GmbH in
+        Nürnberg, Deutschland, gehostet. Bei der Auslieferung der Website werden
+        Ihre IP-Adresse, die aufgerufene URL, der Zeitpunkt des Abrufs, Angaben
+        zu Browser und Betriebssystem sowie eine vom Browser gegebenenfalls
+        übermittelte verweisende URL verarbeitet. Technische Zugriffs- und
+        Fehlerprotokolle können verarbeitet werden, um die Verfügbarkeit
+        sicherzustellen, Fehler zu beheben und Missbrauch abzuwehren.
+        Rechtsgrundlage ist unser berechtigtes Interesse am sicheren und
+        zuverlässigen Betrieb der Website nach Art. 6 Abs. 1 lit. f DSGVO. Diese
+        technischen Vorgänge sind von einer Besucheranalyse zu unterscheiden.
       </p>
       <p>
-        Datenbank und Hintergrunddienste laufen auf unserem Server bei der
-        Hetzner Online GmbH in Nürnberg, Deutschland. Coolify ist die Software,
-        mit der wir diesen Server verwalten. Hetzner stellt Server und Netzwerk
-        bereit und verarbeitet die darauf liegenden Daten in unserem Auftrag;
-        mit Hetzner haben wir einen Vertrag zur Auftragsverarbeitung nach Art.
-        28 DSGVO geschlossen. Gespeichert werden veröffentlichte Website-Inhalte
-        und gegebenenfalls eingereichte Anfragen
+        Website, Datenbank und Hintergrunddienste laufen auf diesem Server.
+        Coolify ist die Software, mit der wir diesen Server verwalten. Hetzner
+        stellt Server und Netzwerk bereit und verarbeitet die darauf liegenden
+        Daten in unserem Auftrag; mit Hetzner haben wir einen Vertrag zur
+        Auftragsverarbeitung nach Art. 28 DSGVO geschlossen. Gespeichert werden
+        veröffentlichte Website-Inhalte und gegebenenfalls eingereichte Anfragen
         {assistantEnabled
           ? " sowie die unten beschriebenen KI-Nutzungsdaten."
           : "."}{" "}
@@ -88,27 +87,6 @@ export default function DatenschutzPage() {
         werden bei regelmäßigen Bereinigungen anlässlich weiterer Anfragen oder
         mit dem Ende der Serverinstanz entfernt. Dies dient dem Schutz vor
         übermäßigen Anfragen nach Art. 6 Abs. 1 lit. f DSGVO.
-      </p>
-      <p>
-        Beim Hosting kann eine Verarbeitung in den USA und weiteren Ländern
-        erfolgen, in denen Vercel und seine Unterauftragsverarbeiter tätig sind.
-        Vercel beschreibt seine Verarbeitungsbedingungen und Garantien für
-        internationale Datenübermittlungen, einschließlich
-        EU-Standardvertragsklauseln, im{" "}
-        <a
-          className="text-white underline underline-offset-4 hover:text-neutral-300"
-          href="https://vercel.com/legal/dpa"
-        >
-          Data Processing Addendum
-        </a>
-        . Weitere Informationen enthält die{" "}
-        <a
-          className="text-white underline underline-offset-4 hover:text-neutral-300"
-          href="https://vercel.com/legal/privacy-notice"
-        >
-          Datenschutzerklärung von Vercel
-        </a>
-        .
       </p>
       <h2 className="mt-10 text-base font-semibold uppercase tracking-[0.2em] text-white">
         Cookies, Besucheranalyse und Browserspeicher
@@ -148,9 +126,7 @@ export default function DatenschutzPage() {
             Seitenadresse mit etwaigen Kampagnenparametern (utm_*), aber ohne
             weitere Parameter, die Domain der verweisenden Website, Ihre
             bevorzugte Sprache, Browser, Betriebssystem und Gerätetyp aus der
-            User-Agent-Kennung sowie das Land, das unser Hosting-Anbieter aus
-            Ihrer IP-Adresse ableitet. Ihre IP-Adresse wird nicht an Umami
-            übermittelt.
+            User-Agent-Kennung. Ihre IP-Adresse wird nicht an Umami übermittelt.
           </p>
           <p>
             Wechseln Sie innerhalb dieser Website die Seite, meldet unser
@@ -377,13 +353,11 @@ export default function DatenschutzPage() {
             Besucher sehen KI-Bedienelemente und den Einwilligungsdialog. Die
             Auswahl selbst erteilt keine Einwilligung und sendet keine
             Besucherfrage an einen KI-Anbieter. Dafür wird kein zusätzliches
-            Cookie gesetzt. Vercel BotID prüft technische Browsersignale an den
-            Assistenten-Endpunkten zur Erkennung automatisierter Zugriffe.
-            Anfrageprüfung, Missbrauchsfilter und gemeinsame Limits greifen vor
-            kostenpflichtigen KI-Aufrufen. Stündliche Summen zu Zulassungen und
-            Ablehnungen werden bis zu 35 Tage gespeichert, ohne Fragetexte oder
-            Besucherkennungen. Die normale Projektsuche bleibt ohne KI-Zugang
-            verfügbar.
+            Cookie gesetzt. Anfrageprüfung, Missbrauchsfilter und gemeinsame
+            Limits greifen vor kostenpflichtigen KI-Aufrufen. Stündliche Summen
+            zu Zulassungen und Ablehnungen werden bis zu 35 Tage gespeichert,
+            ohne Fragetexte oder Besucherkennungen. Die normale Projektsuche
+            bleibt ohne KI-Zugang verfügbar.
           </p>
           <p>
             Die Missbrauchsabwehr beruht auf Art. 6 Abs. 1 lit. f DSGVO. Die

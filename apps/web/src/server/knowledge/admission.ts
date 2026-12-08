@@ -1,22 +1,20 @@
 import { createHmac } from "node:crypto";
-import { checkBotId } from "botid/server";
 import { after } from "next/server";
 import {
   knowledgeLottery,
   readKnowledgeSettings,
   screenKnowledgeRequest,
   recordKnowledgeAdmission,
-  verifyKnowledgeAutomation,
   type AdmissionReason,
 } from "@homepage/knowledge/policy";
 import { knowledgeChatAllowance } from "@homepage/knowledge/usage";
+import { getClientIp } from "@/server/api/rateLimit";
 
 export function knowledgeClientAddress(request: Request) {
-  // Only the platform-owned ingress header is trusted in production.
-  return process.env.VERCEL === "1"
-    ? request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
-        null
-    : "local";
+  return (
+    getClientIp(request) ??
+    (process.env.NODE_ENV === "production" ? null : "local")
+  );
 }
 
 function knowledgeVisitor(request: Request) {
@@ -54,18 +52,7 @@ export async function getKnowledgeAdmission(
     if (!visitor) return { allowed: false, retryAt };
     const settings = await readKnowledgeSettings(undefined, signal);
     signal.throwIfAborted();
-    let screened = screenKnowledgeRequest(request.headers, message, settings);
-    if (
-      !screened &&
-      settings.enabled &&
-      !(await verifyKnowledgeAutomation(
-        settings,
-        process.env.VERCEL === "1",
-        checkBotId,
-        signal,
-      ))
-    )
-      screened = "bot";
+    const screened = screenKnowledgeRequest(request.headers, message, settings);
     const lottery = knowledgeLottery(visitor.id, visitor.secret, settings);
     const reason: AdmissionReason =
       screened ||

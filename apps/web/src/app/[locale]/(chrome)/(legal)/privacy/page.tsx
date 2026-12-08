@@ -53,22 +53,22 @@ export default function PrivacyPage() {
         Hosting and technical access data
       </h2>
       <p>
-        This website is hosted by Vercel Inc., USA. Delivering the website
-        involves processing your IP address, the requested URL, request time,
-        browser and operating-system information, and any referring URL sent by
-        your browser. Technical access and error logs may be processed to keep
-        the website available, diagnose faults and prevent abuse. The legal
-        basis is our legitimate interest in secure and reliable website
-        operation under Art. 6(1)(f) GDPR. These technical processes are
-        separate from visitor analytics.
+        This website is hosted on our server at Hetzner Online GmbH in
+        Nuremberg, Germany. Delivering the website involves processing your IP
+        address, the requested URL, request time, browser and operating-system
+        information, and any referring URL sent by your browser. Technical
+        access and error logs may be processed to keep the website available,
+        diagnose faults and prevent abuse. The legal basis is our legitimate
+        interest in secure and reliable website operation under Art. 6(1)(f)
+        GDPR. These technical processes are separate from visitor analytics.
       </p>
       <p>
-        Database and background services run on our server at Hetzner Online
-        GmbH in Nuremberg, Germany. Coolify is the software we use to manage
-        that server. Hetzner provides the server and network and processes the
-        data on it on our behalf under a data processing agreement pursuant to
-        Art. 28 GDPR. The database stores published website content and, where
-        applicable, submitted enquiries
+        The website, its database and background services run on this server.
+        Coolify is the software we use to manage that server. Hetzner provides
+        the server and network and processes the data on it on our behalf under
+        a data processing agreement pursuant to Art. 28 GDPR. The database
+        stores published website content and, where applicable, submitted
+        enquiries
         {assistantEnabled
           ? " and the assistant usage data described below."
           : "."}{" "}
@@ -84,26 +84,6 @@ export default function PrivacyPage() {
         expired entries are removed during periodic cleanup when further
         requests arrive or when the server instance ends. This protects the
         service against excessive requests under Art. 6(1)(f) GDPR.
-      </p>
-      <p>
-        Hosting may involve processing in the United States and other countries
-        where Vercel and its subprocessors operate. Vercel describes its
-        processing terms and international-transfer safeguards, including EU
-        standard contractual clauses, in its{" "}
-        <a
-          className="text-white underline underline-offset-4 hover:text-neutral-300"
-          href="https://vercel.com/legal/dpa"
-        >
-          Data Processing Addendum
-        </a>
-        . Further information is available in Vercel’s{" "}
-        <a
-          className="text-white underline underline-offset-4 hover:text-neutral-300"
-          href="https://vercel.com/legal/privacy-notice"
-        >
-          privacy notice
-        </a>
-        .
       </p>
       <h2 className="mt-10 text-base font-semibold uppercase tracking-[0.2em] text-white">
         Cookies, analytics and browser storage
@@ -141,8 +121,7 @@ export default function PrivacyPage() {
             the page address with any campaign parameters (utm_*) but no other
             parameters, the domain of the referring website, your preferred
             language, the browser, operating system and device type derived from
-            the user-agent string, and the country our hosting provider derives
-            from your IP address. Your IP address is not passed to Umami.
+            the user-agent string. Your IP address is not passed to Umami.
           </p>
           <p>
             When you move between pages within this website, our own script
@@ -343,13 +322,11 @@ export default function PrivacyPage() {
             with a shared IP address share eligibility. Only selected visitors
             see the AI controls and consent prompt. Selection itself does not
             grant consent or send a visitor question to an AI provider. This
-            adds no lottery cookie. Vercel BotID checks technical browser
-            signals on assistant endpoints to detect automated traffic. Request
-            validation, abuse screening and shared limits run before paid AI
-            processing. We retain hourly aggregate admission and rejection
-            counts for up to 35 days, without question text or visitor
-            identifiers. Ordinary project search remains available without AI
-            access.
+            adds no lottery cookie. Request validation, abuse screening and
+            shared limits run before paid AI processing. We retain hourly
+            aggregate admission and rejection counts for up to 35 days, without
+            question text or visitor identifiers. Ordinary project search
+            remains available without AI access.
           </p>
           <p>
             Provider processing can take place outside the EEA, including in the

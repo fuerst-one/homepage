@@ -27,6 +27,9 @@ function route(
       new URL("../packages/content/src/knowledge.ts", import.meta.url),
     ),
     "@/lib/knowledgeConsent": privacy,
+    "@/server/api/sameOrigin": loadTs(
+      new URL("../apps/web/src/server/api/sameOrigin.ts", import.meta.url),
+    ),
     "@/server/siteFeatures": {
       getSiteFeatures: () => ({ assistantEnabled: true }),
     },
@@ -89,7 +92,9 @@ function route(
   const request = new Request("https://example.test/api/assistant", {
     method: "POST",
     headers: {
+      host: "example.test",
       origin: "https://example.test",
+      "x-forwarded-proto": "https",
       "content-type": "application/json",
     },
     body: JSON.stringify({
@@ -184,4 +189,57 @@ test("a question refused by the allowance tells the browser that AI is unavailab
   assert.equal(result.availability.available, false);
   assert.equal(result.availability.verified, false);
   assert.ok(result.availability.retryAt > Date.now());
+});
+
+function clientAddress(nodeEnv, headers) {
+  const { outputText } = ts.transpileModule(
+    readFileSync(
+      new URL("../apps/web/src/server/knowledge/admission.ts", import.meta.url),
+      "utf8",
+    ),
+    {
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        target: ts.ScriptTarget.ES2022,
+      },
+    },
+  );
+  const exports = {};
+  const dependencies = {
+    "node:crypto": {},
+    "next/server": { after: () => {} },
+    "@homepage/knowledge/policy": {},
+    "@homepage/knowledge/usage": {},
+    "@/server/api/rateLimit": loadTs(
+      new URL("../apps/web/src/server/api/rateLimit.ts", import.meta.url),
+    ),
+  };
+  new Function("exports", "require", outputText)(exports, (name) => {
+    assert.ok(dependencies[name], `Unexpected import ${name}`);
+    return dependencies[name];
+  });
+  const previous = process.env.NODE_ENV;
+  process.env.NODE_ENV = nodeEnv;
+  try {
+    return exports.knowledgeClientAddress(
+      new Request("https://fuerst.one/api/assistant", { headers }),
+    );
+  } finally {
+    process.env.NODE_ENV = previous;
+  }
+}
+
+test("the assistant identifies visitors by the proxy-set address only", () => {
+  assert.equal(
+    clientAddress("production", {
+      "x-real-ip": "203.0.113.7",
+      "x-forwarded-for": "192.0.2.1",
+    }),
+    "203.0.113.7",
+  );
+  assert.equal(
+    clientAddress("production", { "x-forwarded-for": "192.0.2.1" }),
+    null,
+  );
+  assert.equal(clientAddress("development", {}), "local");
 });

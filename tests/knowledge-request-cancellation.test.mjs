@@ -35,6 +35,9 @@ test("withdrawing an in-flight request prevents the next provider stage and does
     },
     "@homepage/content/knowledge": core,
     "@/lib/knowledgeConsent": privacy,
+    "@/server/api/sameOrigin": loadTs(
+      new URL("../apps/web/src/server/api/sameOrigin.ts", import.meta.url),
+    ),
     "@/server/siteFeatures": loadTs(
       new URL("../apps/web/src/server/siteFeatures.ts", import.meta.url),
     ),
@@ -89,7 +92,11 @@ test("withdrawing an in-flight request prevents the next provider stage and does
   const controller = new AbortController();
   const request = new Request("http://localhost/api/assistant", {
     method: "POST",
-    headers: { origin: "http://localhost", "content-type": "application/json" },
+    headers: {
+      host: "localhost",
+      origin: "http://localhost",
+      "content-type": "application/json",
+    },
     body: JSON.stringify({
       message: "My question",
       locale: "en",

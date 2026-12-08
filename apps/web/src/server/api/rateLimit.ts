@@ -5,9 +5,8 @@ const WINDOW_MS = 60_000;
 
 type Bucket = { count: number; resetAt: number };
 
-// Per-instance token bucket. Vercel runs N warm lambdas, so the effective
-// global limit is RATE_LIMIT_PER_MINUTE * N. Sufficient for accidental loops;
-// not a defense against adversarial load (use Vercel WAF for that).
+// Per-process token bucket. Sufficient for accidental loops; not a defense
+// against adversarial load.
 const buckets = new Map<string, Bucket>();
 
 export type RateLimitResult = {
@@ -18,13 +17,10 @@ export type RateLimitResult = {
   retryAfterSeconds: number;
 };
 
-export const getClientIp = ({ headers }: Pick<Request, "headers">): string => {
-  const forwardedFor = headers.get("x-forwarded-for");
-  if (forwardedFor) {
-    return forwardedFor.split(",")[0]!.trim();
-  }
-  return headers.get("x-real-ip") ?? "unknown";
-};
+// Traefik discards client-sent X-Real-IP and sets it to the connecting address;
+// X-Forwarded-For can carry entries the visitor wrote themselves.
+export const getClientIp = ({ headers }: Pick<Request, "headers">) =>
+  headers.get("x-real-ip");
 
 const evaluate = (ip: string): RateLimitResult => {
   const now = Date.now();
@@ -79,7 +75,7 @@ export const checkRateLimit = (
   request: Pick<NextRequest, "headers">,
   budget = "api",
 ): RateLimitResult => {
-  return evaluate(`${budget}|${getClientIp(request)}`);
+  return evaluate(`${budget}|${getClientIp(request) ?? "unknown"}`);
 };
 
 export const buildRateLimitedResponse = (

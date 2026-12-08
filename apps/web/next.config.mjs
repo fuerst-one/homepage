@@ -12,6 +12,7 @@ const projectSlugs = JSON.parse(
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  output: "standalone",
   transpilePackages: [
     "@homepage/content",
     "@homepage/database",

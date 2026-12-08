@@ -16,6 +16,7 @@ import {
   getAnalyticsConfig,
   sendToUmami,
 } from "../../../../server/analytics/umami";
+import { isSameOrigin } from "@/server/api/sameOrigin";
 
 export const runtime = "nodejs";
 const MAX_BODY_LENGTH = 1024;
@@ -66,8 +67,7 @@ async function readLimitedBody(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  if (request.headers.get("origin") !== request.nextUrl.origin)
-    return reply(403);
+  if (!isSameOrigin(request)) return reply(403);
   if (!checkRateLimit(request, "analytics").allowed) return reply(429);
   if (!request.headers.get("content-type")?.startsWith("application/json"))
     return reply(415);

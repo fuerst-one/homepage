@@ -23,7 +23,7 @@ configured values. Back up production before applying it as administrator.
 | `ai.concurrency`        | `3`     | Paid operations globally in flight                    |
 | `ai.probe_per_minute`   | `1`     | Synthetic recovery admissions, rolling minute         |
 | `ai.probe_per_day`      | `24`    | Synthetic recovery admissions, UTC day                |
-| `ai.block_bots`         | `true`  | Known automation signatures and production BotID      |
+| `ai.block_bots`         | `true`  | Known automation signatures                           |
 | `ai.block_suspicious`   | `true`  | Obvious extraction/injection/control-character probes |
 
 Use real JSON booleans/numbers, not quoted JSON strings. Invalid values fail
@@ -63,10 +63,10 @@ the lottery boundary even while healthy, and every new paid question rechecks
 admission and quotas. Public privacy disclosures remain visible to everyone
 while the AI release is enabled.
 
-BotID is initialized for assistant POST/status GET only, with no analytics SDK.
-No BotID calls run with the public release flag false. Production bot verification
-must succeed; failures fall back locally. Local development skips external bot
-verification. Bot signatures and text heuristics are imperfect; OpenRouter
+Bot screening uses request signatures only (user agent, cross-site fetches);
+Vercel BotID was removed with the move to Coolify. Visitors are identified by
+the `X-Real-IP` header Traefik sets; production requests without it are not
+admitted. Bot signatures and text heuristics are imperfect; OpenRouter
 budgeting, fixed models, bounded input/output and allowlisted actions remain the
 spending/action boundary. Do not claim every bot or malicious prompt is detected.
 

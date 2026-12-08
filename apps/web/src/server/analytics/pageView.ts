@@ -13,7 +13,6 @@ const UTM_PARAMS = [
   "utm_term",
 ];
 const LANGUAGE_TAG = /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i;
-const COUNTRY = /^[A-Z]{2}$/;
 // Temporary: scrapers posing as browsers pass Umami's user-agent bot check, so
 // we record browser-set headers to find a signal that tells them apart.
 const FINGERPRINT_HEADERS = [
@@ -118,19 +117,14 @@ export function visitorIdentity(
   const { headers } = request;
   const userAgent = headers.get("user-agent");
   if (!userAgent || headers.get("sec-gpc") === "1") return null;
-  const country = headers.get("x-vercel-ip-country");
   return {
     salt: dailyVisitorSalt(
       config.saltSecret,
-      getClientIp(request),
+      getClientIp(request) ?? "unknown",
       userAgent,
       now,
     ),
-    headers: {
-      "user-agent": userAgent,
-      ...(country &&
-        COUNTRY.test(country) && { "x-vercel-ip-country": country }),
-    },
+    headers: { "user-agent": userAgent },
   };
 }
 

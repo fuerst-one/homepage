@@ -32,34 +32,6 @@ test("search permission cannot authorize answer generation, while assistant perm
   );
 });
 
-test("production browsers register semantic search with BotID admission", () => {
-  const previousWindow = globalThis.window;
-  const previousFlag = process.env.NEXT_PUBLIC_KNOWLEDGE_ASSISTANT_ENABLED;
-  globalThis.window = { location: { hostname: "fuerst.one" } };
-  process.env.NEXT_PUBLIC_KNOWLEDGE_ASSISTANT_ENABLED = "true";
-  let protectedRoutes = [];
-  try {
-    loadModule("../apps/web/src/instrumentation-client.ts", {
-      "botid/client/core": {
-        initBotId: (options) => {
-          protectedRoutes = options.protect;
-        },
-      },
-    });
-    assert.ok(
-      protectedRoutes.some(
-        (route) =>
-          route.path === "/api/projects/search" && route.method === "POST",
-      ),
-    );
-  } finally {
-    globalThis.window = previousWindow;
-    if (previousFlag === undefined)
-      delete process.env.NEXT_PUBLIC_KNOWLEDGE_ASSISTANT_ENABLED;
-    else process.env.NEXT_PUBLIC_KNOWLEDGE_ASSISTANT_ENABLED = previousFlag;
-  }
-});
-
 test("embedding responses preserve usage cost and validate vectors before search", async () => {
   const router = loadTs(
     new URL("../packages/knowledge/src/openRouter.ts", import.meta.url),
@@ -250,6 +222,9 @@ function route({ enabled = true, admitted = true } = {}) {
         new URL("../packages/content/src/knowledge.ts", import.meta.url),
       ),
       "@/lib/knowledgeConsent": privacy,
+      "@/server/api/sameOrigin": loadTs(
+        new URL("../apps/web/src/server/api/sameOrigin.ts", import.meta.url),
+      ),
       "@/server/siteFeatures": {
         getSiteFeatures: () => ({ assistantEnabled: enabled }),
       },
@@ -278,6 +253,7 @@ const request = (body, headers = {}) => {
     method: "POST",
     headers: {
       "content-type": "application/json",
+      host: "localhost",
       origin: "http://localhost",
       ...headers,
     },

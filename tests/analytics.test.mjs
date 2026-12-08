@@ -24,7 +24,7 @@ function request(path, headers = {}, method = "GET") {
     headers: new Headers({
       "user-agent": browser,
       "sec-fetch-dest": "document",
-      "x-forwarded-for": "203.0.113.7, 10.0.0.1",
+      "x-real-ip": "203.0.113.7",
       ...headers,
     }),
   };
@@ -36,7 +36,6 @@ test("a document navigation becomes a minimal Umami page view", () => {
       referer: "https://www.google.com/search?q=fuerst",
       "accept-language": "de-DE,de;q=0.9,en;q=0.8",
       "x-vercel-ip-country": "DE",
-      "x-vercel-ip-city": "Berlin",
     }),
     config,
     day,
@@ -51,10 +50,7 @@ test("a document navigation becomes a minimal Umami page view", () => {
     salt: view.payload.salt,
   });
   assert.match(view.payload.salt, /^[0-9a-f]{64}$/);
-  assert.deepEqual(view.headers, {
-    "user-agent": browser,
-    "x-vercel-ip-country": "DE",
-  });
+  assert.deepEqual(view.headers, { "user-agent": browser });
 });
 
 test("only full page loads count on the server; client navigations do not", () => {
@@ -82,7 +78,6 @@ test("own-site and non-web referrers and odd languages are dropped", () => {
     request("/en/contact", {
       referer: "https://fuerst.one/en/projects",
       "accept-language": "*",
-      "x-vercel-ip-country": "XX1",
     }),
     config,
     day,
@@ -142,7 +137,8 @@ test("the visitor salt holds for a day and changes with the date and visitor", (
   const first = salt({}, day);
   assert.equal(salt({}, new Date("2026-11-24T23:59:00Z")), first);
   assert.notEqual(salt({}, new Date("2026-11-25T00:01:00Z")), first);
-  assert.notEqual(salt({ "x-forwarded-for": "198.51.100.2" }, day), first);
+  assert.notEqual(salt({ "x-real-ip": "198.51.100.2" }, day), first);
+  assert.equal(salt({ "x-forwarded-for": "198.51.100.2" }, day), first);
   assert.notEqual(
     buildPageView(request("/en"), { ...config, saltSecret: "other" }, day)
       .payload.salt,
@@ -224,9 +220,8 @@ test("a client page view joins the server session without referrer or fingerprin
     nextUrl: new URL("/api/analytics/events", "https://fuerst.one"),
     headers: new Headers({
       "user-agent": browser,
-      "x-forwarded-for": "203.0.113.7, 10.0.0.1",
+      "x-real-ip": "203.0.113.7",
       "accept-language": "de-DE,de;q=0.9",
-      "x-vercel-ip-country": "DE",
       referer: "https://www.google.com/",
     }),
   };
@@ -244,10 +239,7 @@ test("a client page view joins the server session without referrer or fingerprin
     language: "de-DE",
     salt: serverView.payload.salt,
   });
-  assert.deepEqual(view.headers, {
-    "user-agent": browser,
-    "x-vercel-ip-country": "DE",
-  });
+  assert.deepEqual(view.headers, { "user-agent": browser });
   beacon.headers.set("sec-gpc", "1");
   assert.equal(buildClientPageView(beacon, "/en", config, day), null);
 });

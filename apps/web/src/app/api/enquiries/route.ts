@@ -13,6 +13,7 @@ import {
   getAnalyticsConfig,
   sendToUmami,
 } from "../../../server/analytics/umami";
+import { isSameOrigin } from "@/server/api/sameOrigin";
 
 export const runtime = "nodejs";
 const headers = { "Cache-Control": "no-store" };
@@ -32,8 +33,7 @@ function countEnquiry(request: NextRequest, enquiry: Enquiry) {
 }
 
 export async function POST(request: NextRequest) {
-  if (request.headers.get("origin") !== request.nextUrl.origin)
-    return respond({ error: "origin" }, 403);
+  if (!isSameOrigin(request)) return respond({ error: "origin" }, 403);
   if (!checkRateLimit(request).allowed)
     return respond({ error: "rate_limit" }, 429);
   if (!request.headers.get("content-type")?.startsWith("application/json"))

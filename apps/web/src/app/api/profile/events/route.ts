@@ -17,6 +17,7 @@ import {
   getAnalyticsConfig,
   sendToUmami,
 } from "../../../../server/analytics/umami";
+import { isSameOrigin } from "@/server/api/sameOrigin";
 
 export const runtime = "nodejs";
 const reply = (body: unknown, status = 200) =>
@@ -65,8 +66,7 @@ async function readInput(request: NextRequest) {
   }
 }
 async function handle(request: NextRequest, remove: boolean) {
-  if (request.headers.get("origin") !== request.nextUrl.origin)
-    return reply({ error: "origin" }, 403);
+  if (!isSameOrigin(request)) return reply({ error: "origin" }, 403);
   if (!checkRateLimit(request).allowed)
     return reply({ error: "rate_limit" }, 429);
   if (!request.headers.get("content-type")?.startsWith("application/json"))

@@ -117,33 +117,6 @@ export function screenKnowledgeRequest(
   return null;
 }
 
-export async function verifyKnowledgeAutomation(
-  settings: KnowledgeSettings,
-  production: boolean,
-  check: () => Promise<{ isBot: boolean; isVerifiedBot: boolean }>,
-  signal?: AbortSignal,
-) {
-  if (!production || !settings.blockBots) return true;
-  let onAbort: (() => void) | undefined;
-  try {
-    signal?.throwIfAborted();
-    const result = await Promise.race([
-      check(),
-      new Promise<never>((_, reject) => {
-        onAbort = () =>
-          reject(signal?.reason || new Error("AI admission cancelled"));
-        signal?.addEventListener("abort", onAbort, { once: true });
-      }),
-    ]);
-    signal?.throwIfAborted();
-    return result.isBot === false && result.isVerifiedBot === false;
-  } catch {
-    return false;
-  } finally {
-    if (onAbort) signal?.removeEventListener("abort", onAbort);
-  }
-}
-
 export type AdmissionReason =
   "selected" | "excluded" | "paused" | "bot" | "suspicious" | "quota";
 export async function recordKnowledgeAdmission(reason: AdmissionReason) {

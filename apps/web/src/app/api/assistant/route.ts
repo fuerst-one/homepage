@@ -14,6 +14,7 @@ import {
   knowledgeAvailability,
   probeKnowledgeServices,
 } from "../../../server/knowledge/availability";
+import { isSameOrigin } from "@/server/api/sameOrigin";
 
 export const runtime = "nodejs";
 const reply = (body: unknown, status = 200) =>
@@ -23,8 +24,7 @@ export async function POST(request: NextRequest) {
   if (!getSiteFeatures().assistantEnabled)
     return reply({ error: "unavailable" }, 503);
   // CSRF check only; the durable database quotas enforce the public usage boundary.
-  if (request.headers.get("origin") !== request.nextUrl.origin)
-    return reply({ error: "origin" }, 403);
+  if (!isSameOrigin(request)) return reply({ error: "origin" }, 403);
   if (!request.headers.get("content-type")?.startsWith("application/json"))
     return reply({ error: "content_type" }, 415);
   const reader = request.body?.getReader();

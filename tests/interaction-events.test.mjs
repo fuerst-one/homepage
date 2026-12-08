@@ -29,8 +29,7 @@ function request(path, headers = {}) {
     nextUrl: new URL(path, "https://fuerst.one"),
     headers: new Headers({
       "user-agent": browser,
-      "x-forwarded-for": "203.0.113.7",
-      "x-vercel-ip-country": "DE",
+      "x-real-ip": "203.0.113.7",
       referer: "https://fuerst.one/en/projects?facet=ai",
       ...headers,
     }),
@@ -79,7 +78,7 @@ test("an interaction joins the page view's session on the referring page", () =>
       nextUrl: new URL("https://fuerst.one/en/projects"),
       headers: new Headers({
         "user-agent": browser,
-        "x-forwarded-for": "203.0.113.7",
+        "x-real-ip": "203.0.113.7",
         "sec-fetch-dest": "document",
       }),
     },
@@ -94,10 +93,7 @@ test("an interaction joins the page view's session on the referring page", () =>
     data: { url: "https://github.com/fuerst-one" },
     salt: pageView.payload.salt,
   });
-  assert.deepEqual(send.headers, {
-    "user-agent": browser,
-    "x-vercel-ip-country": "DE",
-  });
+  assert.deepEqual(send.headers, { "user-agent": browser });
 });
 
 test("enquiry-sent carries the enquiry's offering, never its content", () => {
@@ -241,12 +237,27 @@ test("analytics beacons use their own rate-limit budget", () => {
     new URL("../apps/web/src/server/api/rateLimit.ts", import.meta.url),
   );
   const visitor = {
-    headers: new Headers({ "x-forwarded-for": "198.51.100.9" }),
+    headers: new Headers({ "x-real-ip": "198.51.100.9" }),
   };
   for (let i = 0; i < RATE_LIMIT_PER_MINUTE; i++)
     checkRateLimit(visitor, "analytics");
   assert.equal(checkRateLimit(visitor, "analytics").allowed, false);
   assert.equal(checkRateLimit(visitor).allowed, true);
+});
+
+test("a client-supplied X-Forwarded-For cannot buy a fresh rate-limit budget", () => {
+  const { checkRateLimit, RATE_LIMIT_PER_MINUTE } = loadTs(
+    new URL("../apps/web/src/server/api/rateLimit.ts", import.meta.url),
+  );
+  const spoofed = (n) => ({
+    headers: new Headers({
+      "x-real-ip": "198.51.100.10",
+      "x-forwarded-for": `192.0.2.${n}`,
+    }),
+  });
+  for (let i = 0; i < RATE_LIMIT_PER_MINUTE; i++)
+    checkRateLimit(spoofed(i), "spoof");
+  assert.equal(checkRateLimit(spoofed(99), "spoof").allowed, false);
 });
 
 test("project, gallery, filter and search events accept only fixed shapes", () => {

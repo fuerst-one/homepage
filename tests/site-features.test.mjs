@@ -28,6 +28,10 @@ function loadModule(path, dependencies = {}) {
           import.meta.url,
         ),
       );
+    if (name === "@/server/api/sameOrigin")
+      return loadTs(
+        new URL("../apps/web/src/server/api/sameOrigin.ts", import.meta.url),
+      );
     if (name === "@/server/siteFeatures")
       return loadTs(
         new URL("../apps/web/src/server/siteFeatures.ts", import.meta.url),
@@ -68,7 +72,8 @@ for (const [locale, page] of [
         const html = renderToStaticMarkup(Page());
         assert.doesNotMatch(html, /id="ai-assistant"|OpenRouter|OpenAI/);
         assert.doesNotMatch(html, /assistant usage data|KI-Nutzungsdaten/);
-        assert.match(html, /Vercel/);
+        assert.match(html, /Hetzner/);
+        assert.doesNotMatch(html, /Vercel|BotID/);
         assert.match(html, /Notion/);
         assert.match(html, /Plasma/);
         assert.match(html, /alexander@fuerst.one/);
@@ -176,6 +181,7 @@ for (const flags of [
       const request = new Request("http://localhost/api/assistant", {
         method: "POST",
         headers: {
+          host: "localhost",
           origin: "http://localhost",
           "content-type": "application/json",
         },
