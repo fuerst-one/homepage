@@ -19,6 +19,14 @@ test("a request for the current asset version is cached immutably by browsers an
   );
 });
 
+test("withdrawn versions leave the shared CDN within a day while browsers keep them", () => {
+  const response = assetResponse(asset, "0123456789abcdef");
+  assert.equal(
+    response.headers.get("CDN-Cache-Control"),
+    "public, max-age=86400",
+  );
+});
+
 test("unversioned or outdated requests get the current image under a short shared cache", () => {
   for (const version of [null, "outdatedversion0"]) {
     const cacheControl = assetResponse(asset, version).headers.get(
