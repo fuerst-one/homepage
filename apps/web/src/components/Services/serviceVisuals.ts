@@ -205,7 +205,7 @@ export function selectServiceVisuals(
       .join("")
       .trim();
     visuals.splice(0, selection?.illustrationOnly ? visuals.length : 0, {
-      src: `/api/projects/${project.id}/case-study/images/${block.id}?locale=${locale}`,
+      src: block.imageUrl!,
       alt:
         caption ||
         `${project.name.trim()}: ${locale === "de" ? "Konzeptillustration" : "Conceptual illustration"}`,

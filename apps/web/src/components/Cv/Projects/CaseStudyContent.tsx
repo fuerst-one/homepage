@@ -1,3 +1,4 @@
+import { unversionedAssetPath } from "@homepage/content/models";
 import { profileSectionKind } from "@homepage/content/visitorProfile";
 import { ImageDescription } from "./ImageDescription";
 import type { PublicImageDescription } from "@homepage/database/imageDescriptions";
@@ -93,17 +94,18 @@ export function CaseStudyContent({
           break;
         }
         case "image": {
-          if (!block.imageUrl) break;
+          const imageUrl = block.imageUrl;
+          if (!imageUrl) break;
           const caption = block.caption.map((part) => part.plain_text).join("");
           const generated = initialDescriptions?.find(
-            (row) => row.href === block.imageUrl,
+            (row) => row.href === unversionedAssetPath(imageUrl),
           );
           output.push(
             <figure key={block.id} className="space-y-3 py-3">
               {/* Images are mirrored and scoped by the published asset manifest. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={block.imageUrl}
+                src={imageUrl}
                 alt={caption || generated?.altText || projectName}
                 lang={!caption && generated?.altText ? "en" : undefined}
                 className="h-auto w-full border border-white/20"
@@ -112,7 +114,7 @@ export function CaseStudyContent({
               {projectId && (
                 <ImageDescription
                   projectId={projectId}
-                  imageUrl={block.imageUrl}
+                  imageUrl={imageUrl}
                   locale={locale}
                   initialDescriptions={initialDescriptions}
                 />

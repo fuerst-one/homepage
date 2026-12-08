@@ -36,9 +36,10 @@ export async function readWebsiteSections<K extends keyof WebsiteContent>(
 }
 export async function readWebsiteAsset(key: string, sql = knowledgeDatabase()) {
   const [row] =
-    await sql`SELECT a.content,a.content_type FROM public_content_assets a JOIN public_content s ON s.key=${PUBLICATION_KEY} AND s.payload->'assets'->>${key}=a.key`;
+    await sql`SELECT a.key,a.content,a.content_type FROM public_content_assets a JOIN public_content s ON s.key=${PUBLICATION_KEY} AND s.payload->'assets'->>${key}=a.key`;
   return row
     ? {
+        id: row.key as string,
         content: row.content as Buffer,
         contentType: row.content_type as string,
       }

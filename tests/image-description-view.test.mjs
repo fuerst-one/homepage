@@ -167,3 +167,26 @@ test("service galleries retain authored provenance and supplement it with only s
   assert.doesNotMatch(html, /Must not be passed to this gallery/);
   assert.doesNotMatch(html, /<img[^>]*lang="en"/);
 });
+
+test("descriptions stay attached to screenshots whose URLs carry an asset version", () => {
+  const { ProjectScreenshots } = loadTs(
+    new URL(
+      "../apps/web/src/components/Cv/Projects/ProjectScreenshots.tsx",
+      import.meta.url,
+    ),
+  );
+  const html = renderToStaticMarkup(
+    createElement(ProjectScreenshots, {
+      screenshots: [`${initialDescriptions[0].href}?v=0123456789abcdef`],
+      projectName: "Project",
+      projectId: "project",
+      locale: "en",
+      initialDescriptions,
+    }),
+  );
+  assert.match(html, /alt="Map interface with route controls"/);
+  assert.match(
+    html,
+    /A detailed observation of the map and the route controls\./,
+  );
+});

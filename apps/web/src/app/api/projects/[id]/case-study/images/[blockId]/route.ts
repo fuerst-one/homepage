@@ -20,6 +20,7 @@ export async function GET(
     if (!study) return new NextResponse(null, { status: 404 });
     return assetResponse(
       await readWebsiteAsset(caseAssetKey(study.pageId, blockId)),
+      request.nextUrl.searchParams.get("v"),
     );
   } catch {
     return new NextResponse(null, { status: 503 });

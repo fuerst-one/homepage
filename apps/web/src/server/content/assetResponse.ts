@@ -1,14 +1,27 @@
+import { assetVersion } from "@homepage/content/models";
+
+const IMMUTABLE = "public, max-age=31536000, immutable";
+// Unversioned and outdated URLs still reach the function, but at most once a minute per edge.
+const SHORT_SHARED =
+  "public, max-age=60, s-maxage=60, stale-while-revalidate=300";
+
 /** Images are published by the worker; this path never resolves a Notion URL. */
 export function assetResponse(
-  asset: { content: Buffer; contentType: string } | null,
+  asset: { id: string; content: Buffer; contentType: string } | null,
+  requestedVersion: string | null,
 ) {
-  if (!asset) return new Response(null, { status: 404 });
+  if (!asset)
+    return new Response(null, {
+      status: 404,
+      headers: { "Cache-Control": SHORT_SHARED },
+    });
   return new Response(new Uint8Array(asset.content), {
     headers: {
       "Content-Type": asset.contentType,
       "X-Content-Type-Options": "nosniff",
       "Content-Security-Policy": "sandbox; default-src 'none'",
-      "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
+      "Cache-Control":
+        requestedVersion === assetVersion(asset.id) ? IMMUTABLE : SHORT_SHARED,
     },
   });
 }

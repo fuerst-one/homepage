@@ -4,7 +4,11 @@ import type {
   PublicPublication,
   CaseStudyBlock,
 } from "@homepage/content/models";
-import { propertyAssetKey, caseAssetKey } from "@homepage/content/models";
+import {
+  propertyAssetKey,
+  caseAssetKey,
+  unversionedAssetPath,
+} from "@homepage/content/models";
 import type { Locale } from "@homepage/content/i18n";
 import {
   IMAGE_DESCRIPTION_MODEL,
@@ -28,7 +32,7 @@ export function publishedImageDocuments(
     const assetId = publication.assets?.[assetKey];
     if (assetId) images.set(assetKey, { assetKey, assetId, href: path });
   };
-  for (const path of p.screenshots ?? []) {
+  for (const path of (p.screenshots ?? []).map(unversionedAssetPath)) {
     const match = new RegExp(
       `^/api/image/${encodeURIComponent(p.id)}/Screenshots(?:\\?i=(\\d+))?$`,
     ).exec(path);
@@ -41,7 +45,12 @@ export function publishedImageDocuments(
   const visit = (blocks: CaseStudyBlock[]) => {
     for (const block of blocks) {
       const path = `/api/projects/${encodeURIComponent(p.id)}/case-study/images/${encodeURIComponent(block.id)}?locale=${locale}`;
-      if (study && block.type === "image" && block.imageUrl === path)
+      if (
+        study &&
+        block.type === "image" &&
+        block.imageUrl &&
+        unversionedAssetPath(block.imageUrl) === path
+      )
         add(caseAssetKey(study, block.id), path);
       visit(block.children);
     }

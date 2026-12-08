@@ -153,8 +153,23 @@ test("unsupported or private nested content and upstream image URLs never enter 
   assert.equal(
     result.locales.en.studies["12345678-1234-1234-1234-1234567890ab"][1]
       .imageUrl,
-    "/api/projects/public/case-study/images/image?locale=en",
+    "/api/projects/public/case-study/images/image?locale=en&v=mirrored-version",
   );
+});
+
+test("published image URLs carry the mirrored asset version so the CDN can cache them immutably", () => {
+  const source = fixture();
+  source.projects[0].screenshots = [
+    "/api/image/public/Screenshots",
+    "/api/image/public/Screenshots?i=1",
+  ];
+  source.assets["property:public:Screenshots:0"] = "0123456789abcdef0123";
+  source.assets["property:public:Screenshots:1"] = "fedcba9876543210fedc";
+  const result = preparePublication(source);
+  assert.deepEqual(result.locales.en.projects[0].screenshots, [
+    "/api/image/public/Screenshots?v=0123456789abcdef",
+    "/api/image/public/Screenshots?i=1&v=fedcba9876543210",
+  ]);
 });
 
 test("public edit dates come from the project and its published language-specific study", () => {

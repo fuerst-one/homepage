@@ -28,8 +28,7 @@ import {
   SITE_URL,
 } from "../../../../../lib/seo";
 
-// Image URLs resolve current public assets; their alt text must use the same fresh publication.
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 const getProject = cache(async (reference: string, locale: Locale) => {
   const { projects: publishedProjects, studies } = await readWebsiteSections(

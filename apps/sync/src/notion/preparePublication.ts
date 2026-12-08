@@ -15,6 +15,7 @@ import slugs from "@homepage/content/data/project-slugs.json";
 import {
   caseAssetKey,
   propertyAssetKey,
+  versionedAssetPath,
   type PublicPublication,
   type WebsiteContent,
   type RichTextContent,
@@ -135,6 +136,8 @@ export function preparePublication(value: unknown): PublicPublication {
     assets[key] = id;
     return true;
   };
+  const publishAsset = (key: string, path: string) =>
+    keepAsset(key) ? versionedAssetPath(path, assets[key]) : null;
   const profiles = new Map(
     list(source.cases)
       .map(record)
@@ -210,8 +213,12 @@ export function preparePublication(value: unknown): PublicPublication {
             children: blocks(b.children, studyId),
           };
           if (type === "image") {
-            if (!keepAsset(caseAssetKey(studyId, id))) return [];
-            block.imageUrl = `/api/projects/${encodeURIComponent(text(p.id))}/case-study/images/${encodeURIComponent(id)}?locale=${locale}`;
+            const imageUrl = publishAsset(
+              caseAssetKey(studyId, id),
+              `/api/projects/${encodeURIComponent(text(p.id))}/case-study/images/${encodeURIComponent(id)}?locale=${locale}`,
+            );
+            if (!imageUrl) return [];
+            block.imageUrl = imageUrl;
           }
           if (type === "code") block.language = text(b.language);
           return [block];
@@ -221,10 +228,10 @@ export function preparePublication(value: unknown): PublicPublication {
       const images = (property: string, values: unknown) => {
         const result = strings(values).flatMap((v, index) => {
           const path = localImage(v);
-          return path &&
-            keepAsset(propertyAssetKey(text(p.id), property, index))
-            ? [path]
-            : [];
+          const published =
+            path &&
+            publishAsset(propertyAssetKey(text(p.id), property, index), path);
+          return published ? [published] : [];
         });
         return result.length ? result : null;
       };
@@ -300,7 +307,7 @@ export function preparePublication(value: unknown): PublicPublication {
     if (avatarUrl) {
       const path = new URL(avatarUrl, "https://local.invalid");
       const [, , , id, property] = path.pathname.split("/");
-      if (!keepAsset(propertyAssetKey(id, property, 0))) avatarUrl = null;
+      avatarUrl = publishAsset(propertyAssetKey(id, property, 0), avatarUrl);
     }
     const address = record(sourceOwner.address);
     locales[locale] = {

@@ -10,7 +10,7 @@ import { ServiceCollaborationPage } from "../../../../../../components/Services/
 import { pageMetadata } from "../../../../../../lib/seo";
 
 type Props = { params: Promise<{ locale: string; service: string }> };
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export function generateStaticParams() {
   return locales.flatMap((locale) =>

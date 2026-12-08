@@ -167,3 +167,18 @@ test("the first published screenshot uses the route's default index when no quer
   assert.ok(image, "default-index screenshot must be indexed");
   assert.equal(image.image.href, "/api/image/public/Screenshots");
 });
+
+test("versioned image URLs index under their stable unversioned href", () => {
+  const plain = publication();
+  const versioned = publication();
+  versioned.locales.en.projects[0].screenshots = [
+    "/api/image/public/Screenshots?i=2&v=asset-v1",
+  ];
+  versioned.locales.en.studies.case[0].imageUrl =
+    "/api/projects/public/case-study/images/block?locale=en&v=case-v1";
+  const images = (p) =>
+    publishedKnowledgeDocuments(p)
+      .filter((d) => d.image)
+      .map((d) => ({ id: d.id, hash: d.hash, href: d.image.href }));
+  assert.deepEqual(images(versioned), images(plain));
+});

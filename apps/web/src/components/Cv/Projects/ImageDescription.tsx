@@ -1,4 +1,5 @@
 "use client";
+import { unversionedAssetPath } from "@homepage/content/models";
 import { useEffect, useState } from "react";
 import type { Locale } from "@homepage/content/i18n";
 import type { PublicImageDescription } from "@homepage/database/imageDescriptions";
@@ -65,7 +66,9 @@ export function ImageDescription({
   initialDescriptions?: PublicImageDescription[];
 }) {
   const rows = useImageDescriptions(projectId, locale, initialDescriptions);
-  const description = rows.find((row) => row.href === imageUrl)?.description;
+  const description = rows.find(
+    (row) => row.href === unversionedAssetPath(imageUrl),
+  )?.description;
   return (
     <GeneratedImageDescription
       key={imageUrl}

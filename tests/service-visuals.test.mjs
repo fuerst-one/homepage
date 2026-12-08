@@ -93,7 +93,7 @@ test("AI illustration is selected only from the linked localized public study", 
   const image = {
     id,
     type: "image",
-    imageUrl: "/published",
+    imageUrl: `/api/projects/${konfig}/case-study/images/${id}?locale=de&v=0123456789abcdef`,
     caption: [{ plain_text: "Synthetische Motive; keine echte Unterhaltung." }],
     children: [],
     privateField: "secret",
@@ -102,10 +102,7 @@ test("AI illustration is selected only from the linked localized public study", 
     locale: "de",
     studies: { "german-study": [{ children: [image] }] },
   });
-  assert.equal(
-    p.visuals[0].src,
-    `/api/projects/${konfig}/case-study/images/${id}?locale=de`,
-  );
+  assert.equal(p.visuals[0].src, image.imageUrl);
   assert.equal(p.visuals[0].kind, "illustration");
   assert.match(p.visuals[0].caption, /Synthetische Motive/);
   assert.equal(p.visuals[1].src, `/images/${konfig}/6`);

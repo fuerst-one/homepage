@@ -1,4 +1,5 @@
 "use client";
+import { unversionedAssetPath } from "@homepage/content/models";
 import { useImageDescriptions } from "./ImageDescription";
 import { sendInteractionOncePerPage } from "../../Analytics/InteractionTracker";
 import { GeneratedImageDescription } from "./GeneratedImageDescription";
@@ -52,6 +53,8 @@ export const ProjectScreenshots = ({
     locale,
     initialDescriptions,
   );
+  const describe = (src: string) =>
+    descriptions.find((row) => row.href === unversionedAssetPath(src));
   const sanitizedScreenshots = useMemo(
     () => screenshots.filter(Boolean),
     [screenshots],
@@ -151,12 +154,11 @@ export const ProjectScreenshots = ({
                 src={src}
                 alt={
                   imageDetails[src]?.alt ||
-                  descriptions.find((row) => row.href === src)?.altText ||
+                  describe(src)?.altText ||
                   `${projectName} ${de ? "Screenshot" : "screenshot"} ${index + 1}`
                 }
                 lang={
-                  !imageDetails[src]?.alt &&
-                  descriptions.find((row) => row.href === src)?.altText
+                  !imageDetails[src]?.alt && describe(src)?.altText
                     ? "en"
                     : undefined
                 }
@@ -250,9 +252,7 @@ export const ProjectScreenshots = ({
       <GeneratedImageDescription
         key={sanitizedScreenshots[currentIndex]}
         description={
-          descriptions.find(
-            (row) => row.href === sanitizedScreenshots[currentIndex],
-          )?.description ?? ""
+          describe(sanitizedScreenshots[currentIndex])?.description ?? ""
         }
         locale={locale}
       />

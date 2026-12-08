@@ -6,8 +6,7 @@ import { serviceMetadata } from "../../../../../components/Services/serviceMetad
 
 type Props = { params: Promise<{ locale: string; service: string }> };
 
-// Read current public image descriptions and withdrawals in the initial HTML.
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export function generateStaticParams() {
   return locales.flatMap((locale) =>

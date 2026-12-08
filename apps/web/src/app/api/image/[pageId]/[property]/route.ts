@@ -17,6 +17,7 @@ export async function GET(
   try {
     return assetResponse(
       await readWebsiteAsset(propertyAssetKey(pageId, property, index)),
+      request.nextUrl.searchParams.get("v"),
     );
   } catch {
     return new NextResponse(null, { status: 503 });

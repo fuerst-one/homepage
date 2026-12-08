@@ -27,8 +27,7 @@ import {
 } from "../../../../../../lib/seo";
 import type { Locale } from "@homepage/content/i18n";
 
-// Keep generated observations synchronized with current published image versions.
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 export const maxDuration = 60;
 
 export async function generateStaticParams() {

@@ -103,3 +103,12 @@ export const propertyAssetKey = (id: string, property: string, index: number) =>
   `property:${id}:${property}:${index}`;
 export const caseAssetKey = (id: string, block: string) =>
   `case:${id}:${block}`;
+const ASSET_VERSION_LENGTH = 16;
+export const assetVersion = (assetId: string) =>
+  assetId.slice(0, ASSET_VERSION_LENGTH);
+/** The version changes with the mirrored asset, so its URL may be cached immutably. */
+export const versionedAssetPath = (path: string, assetId: string) =>
+  `${path}${path.includes("?") ? "&" : "?"}v=${encodeURIComponent(assetVersion(assetId))}`;
+/** Description and citation hrefs stay stable across asset versions. */
+export const unversionedAssetPath = (path: string) =>
+  path.replace(/[?&]v=[^&]*$/, "");

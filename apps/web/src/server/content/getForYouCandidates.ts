@@ -1,3 +1,4 @@
+import { unversionedAssetPath } from "@homepage/content/models";
 import "server-only";
 import {
   forYouImageRef,
@@ -84,7 +85,9 @@ async function forYouProjects(
       const { title, subtitle } = projectHeading(project.name);
       const images = Object.fromEntries(
         kept.map(({ src, number }) => {
-          const described = descriptions.find((row) => row.href === src);
+          const described = descriptions.find(
+            (row) => row.href === unversionedAssetPath(src),
+          );
           const alt =
             described?.altText ||
             `${title}: ${locale === "de" ? "Produktansicht" : "Product view"} ${number}`;
