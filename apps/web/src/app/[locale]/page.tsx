@@ -4,6 +4,7 @@ import { getSiteCopy } from "../../server/content/getSiteCopy";
 import { localizedPath, type LocaleParams } from "@homepage/content/i18n";
 import Link from "../../components/i18n/LocalizedLink";
 import Image from "next/image";
+import { unversionedAssetPath } from "@homepage/content/models";
 import { getCachedCvOwnerPublic } from "../../server/content/getCachedCvOwner";
 import { OwnerFacts } from "../../components/Cv/OwnerFacts";
 import { PlasmaLanding } from "../../components/PlasmaLanding/PlasmaLanding";
@@ -54,7 +55,8 @@ export default async function Home({ params }: LocaleParams) {
             {owner.avatarUrl && (
               <div className="home-about-portrait">
                 <Image
-                  src={owner.avatarUrl}
+                  // next/image rejects arbitrary query strings; its optimizer keeps its own cached copy.
+                  src={unversionedAssetPath(owner.avatarUrl)}
                   alt={
                     locale === "de"
                       ? "Porträt von Alexander Fürst"
