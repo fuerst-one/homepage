@@ -20,6 +20,14 @@ Enabled on 17 November 2026 for the `fuerst-one/homepage` repository.
   thing that deploys it. The push-only repository webhook to Coolify's manual
   GitHub endpoint no longer deploys the worker. Preview deployment remains
   disabled for the worker.
+- Coolify's own health check is enabled for the worker: command
+  `node --import tsx scripts/notion.ts health`, 60-second interval, 15-second
+  timeout, 3 retries, 300-second start period, matching the Dockerfile's
+  `HEALTHCHECK`. A Docker Image application cannot read the Dockerfile, so
+  without it a deployment would replace the running container without waiting.
+  A worker deployment therefore takes about five and a half minutes and keeps
+  the old container until the new one is healthy. Coolify accepts no redirects
+  or pipes in that command.
 - `.github/workflows/deploy-image.yml` holds the build, deploy and prune jobs;
   `deploy-web.yml` and `deploy-knowledge-sync.yml` call it with their own image,
   Dockerfile, Coolify application and path filter. A new path copied by a
