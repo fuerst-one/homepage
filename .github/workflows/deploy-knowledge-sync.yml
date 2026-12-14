@@ -1,0 +1,41 @@
+name: Deploy knowledge sync
+
+on:
+  push:
+    branches: [main]
+    # Keep in step with the COPY lines of ops/knowledge/Dockerfile: a path missing here ships a stale image.
+    paths:
+      - apps/sync/**
+      - packages/content/**
+      - packages/database/**
+      - packages/knowledge/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - .dockerignore
+      - ops/knowledge/Dockerfile
+      - .github/workflows/deploy-knowledge-sync.yml
+      - .github/workflows/deploy-image.yml
+  workflow_dispatch:
+
+# One deploy at a time, in push order: a later push must not deploy before an earlier one finished.
+concurrency:
+  group: deploy-knowledge-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  knowledge-sync:
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/deploy-image.yml
+    with:
+      image: homepage-knowledge-sync
+      dockerfile: ops/knowledge/Dockerfile
+      # Coolify application "homepage-knowledge-sync".
+      coolify_app_uuid: ${{ vars.COOLIFY_KNOWLEDGE_SYNC_APP_UUID }}
+    secrets:
+      COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
