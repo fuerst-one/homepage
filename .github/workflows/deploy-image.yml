@@ -86,7 +86,7 @@ jobs:
               ${3:+--data "$3"} "${COOLIFY_URL%/}/api/v1$2"
           }
           api PATCH "/applications/$COOLIFY_APP_UUID" "{\"docker_registry_image_tag\":\"$TAG\"}" > /dev/null
-          deployment=$(api GET "/deploy?uuid=$COOLIFY_APP_UUID&force=false" | jq -r '.deployments[0].deployment_uuid // empty')
+          deployment=$(api POST "/deploy" "{\"uuid\":\"$COOLIFY_APP_UUID\",\"force\":false}" | jq -r '.deployments[0].deployment_uuid // empty')
           [ -n "$deployment" ] || { echo "Coolify did not queue a deployment"; exit 1; }
           echo "Deployment $deployment queued for $TAG"
           for _ in $(seq 120); do
